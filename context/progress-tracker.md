@@ -12,6 +12,9 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Completed
 
+- **Database warmup (`feat/dashboard-db-warmup`, stacked on `feat/api-lambda-deploy`)**:
+  - The dashboard calls `GET /health/db` once on load, before the first render and on any page, to wake a scaled-to-zero database. Fire-and-forget: failures are ignored.
+
 - **Health endpoints (`feat/api-lambda-deploy`)**:
   - Public `GET /health` (`{ status: 'ok' }`, no database) and `GET /health/db` (`SELECT 1`, 500 if the database is down), in a new `HealthModule`. The Nest boilerplate `AppController`/`AppService` (`/health` returning `Hello World!`) is removed.
 
