@@ -12,6 +12,9 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Completed
 
+- **Health endpoints (`feat/api-lambda-deploy`)**:
+  - Public `GET /health` (`{ status: 'ok' }`, no database) and `GET /health/db` (`SELECT 1`, 500 if the database is down), in a new `HealthModule`. The Nest boilerplate `AppController`/`AppService` (`/health` returning `Hello World!`) is removed.
+
 - **Widget integration and browser tests (`chore/widget-tests`)**:
   - The widget gets a test stack: Vitest + Testing Library in a separate `vitest.config.ts` (the protected `vite.config.ts` is untouched), helpers in `src/test/` (`mockApi`, fixtures, `openWidget`), and a `test` script, so `pnpm test` runs it.
   - 15 tests: requests list (sort, empty, retry), My requests (shipped requests listed but not votable, empty), voting (optimistic count, un-vote, rollback on failure), new request (validation, trimmed send shown in My requests, send failure, identify failure), session (one new session and retry on 401, a fresh `getToken` call on each renewal), details (open, Escape returns focus).
