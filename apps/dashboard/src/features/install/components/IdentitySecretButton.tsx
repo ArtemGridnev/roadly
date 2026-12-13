@@ -1,8 +1,9 @@
-import { KeyRound, RefreshCw } from 'lucide-react'
-import { useState } from 'react'
+import { Info, KeyRound, RefreshCw } from 'lucide-react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -12,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { useCurrentAgentState } from '@/features/auth/api/auth-api'
 import { useRotateIdentitySecretMutation } from '../api/workspace-identity-api'
 import { CodeBlock } from './CodeBlock'
 
@@ -23,6 +25,8 @@ export function IdentitySecretButton({ hasSecret }: IdentitySecretButtonProps) {
   const { t } = useTranslation()
   const [rotateSecret, { isLoading }] = useRotateIdentitySecretMutation()
   const [secret, setSecret] = useState<string | null>(null)
+  const { data: agent } = useCurrentAgentState()
+  const demoHintId = useId()
 
   async function handleRotate() {
     try {
@@ -30,6 +34,21 @@ export function IdentitySecretButton({ hasSecret }: IdentitySecretButtonProps) {
     } catch {
       toast.error(t('install.secure.secretFailed'))
     }
+  }
+
+  if (agent?.isDemo) {
+    return (
+      <>
+        <Button className="self-start" disabled aria-describedby={demoHintId}>
+          {hasSecret ? <RefreshCw /> : <KeyRound />}
+          {hasSecret ? t('install.secure.rotate') : t('install.secure.generate')}
+        </Button>
+        <Alert role="note">
+          <Info aria-hidden="true" />
+          <AlertDescription id={demoHintId}>{t('install.secure.secretDemoDisabled')}</AlertDescription>
+        </Alert>
+      </>
+    )
   }
 
   return (

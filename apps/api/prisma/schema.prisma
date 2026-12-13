@@ -55,6 +55,7 @@ model Agent {
   email        String   @unique
   passwordHash String
   language     Language?
+  isDemo       Boolean  @default(false)
   createdAt    DateTime @default(now())
 
   memberships   WorkspaceMember[]

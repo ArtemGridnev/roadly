@@ -25,6 +25,7 @@ import {
 import { AgentLoginResponseDto } from './dto/agent-login-response.dto';
 import { TokenRefreshResponseDto } from './dto/token-refresh-response.dto';
 import { RefreshTokenAuthGuard } from './guards/refresh-token-auth.guard';
+import { ForbidDemoAgentGuard } from './guards/forbid-demo-agent.guard';
 import { CreateAgentDto } from '../agents/dto/create-agent.dto';
 import { AgentResponseDto } from '../agents/dto/agent-response.dto';
 import { UpdateCurrentAgentDto } from '../agents/dto/update-current-agent.dto';
@@ -77,6 +78,7 @@ export class AuthController {
     return this.authService.getCurrentAgent(agent.sub);
   }
 
+  @UseGuards(ForbidDemoAgentGuard)
   @Patch('me')
   updateMe(
     @CurrentAgent() agent: AccessTokenPayload,

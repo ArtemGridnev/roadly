@@ -124,6 +124,15 @@ test('asks before rotating an existing secret', async () => {
   expect(rotate).toHaveBeenCalledTimes(1)
 })
 
+test('doesn’t let a demo agent change the secret', async () => {
+  const { rotate } = setup({ hasSecret: true }, { 'GET /auth/me': () => ({ status: 200, body: { ...agent, isDemo: true } }) })
+
+  const button = await screen.findByRole('button', { name: 'Rotate secret' })
+  expect(button).toBeDisabled()
+  expect(button).toHaveAccessibleDescription(/Disabled in the demo/)
+  expect(rotate).not.toHaveBeenCalled()
+})
+
 test('can’t require signed identity until it has worked', async () => {
   setup({ hasSecret: true })
 

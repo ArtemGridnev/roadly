@@ -69,6 +69,24 @@ test('switches back to the previous language and says so when saving fails', asy
   expect(localStorage.getItem('roadly-language')).toBe('en')
 })
 
+test('keeps a demo agent’s language in the browser only', async () => {
+  const patch = vi.fn(() => ({ status: 200, body: agent }))
+  mockApi({
+    'GET /auth/me': () => ({ status: 200, body: { ...agent, isDemo: true } }),
+    'PATCH /auth/me': patch,
+    'GET /workspaces': () => ({ status: 200, body: [acme] }),
+    'GET /feature-requests': () => ({ status: 200, body: [] }),
+  })
+  renderApp('/acme/roadmap')
+  const user = userEvent.setup()
+
+  await chooseSetting(user, 'Language', 'עברית')
+
+  expect(await screen.findByRole('heading', { name: 'מפת דרכים' })).toBeInTheDocument()
+  expect(localStorage.getItem('roadly-language')).toBe('he')
+  expect(patch).not.toHaveBeenCalled()
+})
+
 test('uses the language saved on the server over the one saved in the browser', async () => {
   localStorage.setItem('roadly-language', 'en')
 
