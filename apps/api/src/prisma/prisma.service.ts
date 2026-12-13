@@ -10,6 +10,7 @@ export class PrismaService
   constructor() {
     const adapter = new PrismaPg({
       connectionString: process.env.DATABASE_URL,
+      connectionTimeoutMillis: 30_000,
     });
     super({ adapter });
   }

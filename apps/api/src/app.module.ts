@@ -1,8 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { validateEnv } from './config/env.validation';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
 import { FeatureRequestsModule } from './feature-requests/feature-requests.module';
 import { VotesModule } from './votes/votes.module';
@@ -15,6 +13,7 @@ import { RefreshTokensService } from './refresh-tokens/refresh-tokens.service';
 import { RefreshTokensModule } from './refresh-tokens/refresh-tokens.module';
 import { WidgetModule } from './widget/widget.module';
 import { WorkspaceIdentityModule } from './workspace-identity/workspace-identity.module';
+import { HealthModule } from './health/health.module';
 
 @Module({
   imports: [
@@ -33,8 +32,8 @@ import { WorkspaceIdentityModule } from './workspace-identity/workspace-identity
     RefreshTokensModule,
     WidgetModule,
     WorkspaceIdentityModule,
+    HealthModule,
   ],
-  controllers: [AppController],
-  providers: [AppService, RefreshTokensService],
+  providers: [RefreshTokensService],
 })
 export class AppModule {}

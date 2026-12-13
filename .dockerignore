@@ -1,0 +1,43 @@
+# git
+.git
+.gitignore
+
+# dependencies (every level)
+**/node_modules
+
+# build outputs (rebuilt inside the image)
+**/dist
+**/build
+**/.next
+**/.turbo
+
+# env: never bake secrets into the image
+**/.env
+**/.env.*
+!**/.env.example
+
+# logs
+**/*.log
+
+# editor / os
+**/.DS_Store
+.vscode
+.idea
+
+# tests / coverage (not needed at runtime)
+**/coverage
+**/test-results
+**/playwright-report
+.playwright-mcp
+
+# prisma local db
+apps/api/prisma/*.db
+
+# AI agent tooling
+.agents
+.claude
+.windsurf
+
+# docker itself
+**/Dockerfile
+**/.dockerignore
