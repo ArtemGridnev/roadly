@@ -13,7 +13,7 @@ export function useLanguage() {
   async function setLanguage(next: Language) {
     applyLanguage(next)
 
-    if (!agent) {
+    if (!agent || agent.isDemo) {
       return
     }
 

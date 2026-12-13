@@ -12,6 +12,12 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Completed
 
+- **Demo agent restrictions (`feat/api-demo-agent-restrictions`)**:
+  - `Agent.isDemo` (default false, set only in the database) is in `AgentResponseDto`. `ForbidDemoAgentGuard` reads the Agent and returns 403 to a demo agent on `POST /workspace-identity/secret` and `PATCH /auth/me`. Creating Workspaces, the signed-identity switch and request/contact changes stay allowed; demo data isn't reset.
+  - Dashboard: a demo agent's language choice stays in `localStorage` (no `PATCH /auth/me`), and the secret button is disabled with a note. The demo agent's saved `language` is set to null so the browser's choice wins on reload.
+  - Tests: 3 API e2e (403 on both routes with nothing changed, `/auth/me` reports `isDemo`) and 2 dashboard (language not saved, secret button disabled). Each 403/UI test failed with its check removed.
+  - Rollout (set the flag, clear the language) is in `apps/demo-host/README.md`.
+
 - **Demo host app (`feat/demo-host-acme-notes`)**:
   - New `apps/demo-host` (Next.js 16, App Router): "Acme Notes" embeds the hosted widget through `<script src>` + `Roadly.init` with `getToken` only. Users Alice, Bob and Carol are hard-coded; the current one is an `acme_user` cookie set by a server action, with no cookie meaning Alice. Switching user remounts the widget component, which calls `Roadly.shutdown()` and `init` again.
   - `GET /api/roadly-token` returns a plain-text HS256 JWT signed with `jose` and `ROADLY_HOST_SECRET`: `{ user_id, name, email }`, 5 min expiry. The API reads `user_id`, not `sub`. A "Roadly demo" box at the top explains the page in three steps: open Feedback, switch user (the switcher lives here; the header shows the current user), and open the dashboard with its sign-in details (only when `DEMO_DASHBOARD_*` are set).

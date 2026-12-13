@@ -143,6 +143,7 @@ export const he: Translations<typeof en> = {
       generate: 'יצירת סוד',
       rotate: 'החלפת סוד',
       secretFailed: 'הסוד לא נוצר. בדקו את החיבור ונסו שוב.',
+      secretDemoDisabled: 'לא זמין בדמו. Acme Notes משתמשת בסוד של סביבת העבודה הזו.',
       secretDialogTitle: 'סוד הזהות שלכם',
       secretDialogDescription: 'העתיקו אותו עכשיו. לא תוכלו לראות אותו שוב.',
       secretCopyLabel: 'של סוד הזהות',

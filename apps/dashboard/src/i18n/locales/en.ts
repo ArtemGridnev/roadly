@@ -133,6 +133,7 @@ export const en = {
       generate: 'Generate secret',
       rotate: 'Rotate secret',
       secretFailed: "The secret wasn't created. Check your connection and try again.",
+      secretDemoDisabled: "Disabled in the demo. Acme Notes uses this workspace's secret.",
       secretDialogTitle: 'Your identity secret',
       secretDialogDescription: "Copy it now. You won't see it again.",
       secretCopyLabel: 'identity secret',
