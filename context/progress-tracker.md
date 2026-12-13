@@ -12,6 +12,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Completed
 
+- **Demo host app (`feat/demo-host-acme-notes`)**:
+  - New `apps/demo-host` (Next.js 16, App Router): "Acme Notes" embeds the hosted widget through `<script src>` + `Roadly.init` with `getToken` only. Users Alice, Bob and Carol are hard-coded; the current one is an `acme_user` cookie set by a server action, with no cookie meaning Alice. Switching user remounts the widget component, which calls `Roadly.shutdown()` and `init` again.
+  - `GET /api/roadly-token` returns a plain-text HS256 JWT signed with `jose` and `ROADLY_HOST_SECRET`: `{ user_id, name, email }`, 5 min expiry. The API reads `user_id`, not `sub`. A "Roadly demo" box at the top explains the page in three steps: open Feedback, switch user (the switcher lives here; the header shows the current user), and open the dashboard with its sign-in details (only when `DEMO_DASHBOARD_*` are set).
+  - `turbo.json` build outputs include `.next/**` (minus cache). One Vitest test for the token claims, algorithm and expiry. Browser-checked against the deployed API: signed sessions created for Alice and, after switching, Bob.
+  - Deployed like `roadly-api`: Docker image (Next.js standalone + Lambda Web Adapter) on Lambda behind an HTTP API Gateway, with CloudFront in front at https://d2szsppmfbziil.cloudfront.net. CloudFront sends `X-Forwarded-Host` so Next.js accepts server actions. Redeploy steps are in `apps/demo-host/README.md`. Browser-checked on the deployed URL.
 - **Database warmup (`feat/dashboard-db-warmup`, stacked on `feat/api-lambda-deploy`)**:
   - The dashboard calls `GET /health/db` once on load, before the first render and on any page, to wake a scaled-to-zero database. Fire-and-forget: failures are ignored.
 
@@ -286,6 +291,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Open Questions
 
+- Customers using TypeScript have no published type for `window.Roadly` (the demo host declares its own in `roadly.d.ts`). Publish one: an npm types package, or a `.d.ts` hosted next to `widget.js`?
 - Shared `createWorkspaceSchema` only requires a non-empty slug; format, length and reserved words live only in the API DTO, so the dashboard learns about a bad slug from a 400. Move the rules into the shared schema (protected) so the form checks them before sending?
 - Dashboard bundle is one 521 kB chunk (165 kB gzipped) and Vite warns past 500 kB. Route-level code splitting once more pages land?
 - Shared `findFeatureRequestsQuerySchema` lacks `sort`, though the admin API accepts it. The dashboard slice adds it locally for now; extend the shared schema (protected) to remove that.

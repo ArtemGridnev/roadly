@@ -41,6 +41,8 @@ npx vitest run src/path/to/file.test.ts
 
 Dev ports: dashboard `5173` (the API's default `DASHBOARD_URL` for CORS), widget dev harness `5175` (`strictPort` — fails instead of taking another port), widget preview `4173` (the Install snippet's `VITE_WIDGET_URL`), API `3001`.
 
+`apps/demo-host` needs a `.env.local` (see its `.env.example`): `NEXT_PUBLIC_ROADLY_WIDGET_URL`, `NEXT_PUBLIC_ROADLY_WIDGET_KEY`, server-only `ROADLY_HOST_SECRET` (the Workspace's identity secret), and optional `DEMO_DASHBOARD_URL` / `_EMAIL` / `_PASSWORD` for the dashboard step of the demo box. Dev port `3000`.
+
 `apps/widget` and `apps/dashboard` require `VITE_API_URL` — base URL of the API service. `apps/dashboard` also requires `VITE_WIDGET_URL` — URL of the hosted `widget.js`, used in the Install page snippet.
 
 > Env var names above are inferred from `architecture.md` and not yet confirmed against a real `.env.example` — correct once that file exists.

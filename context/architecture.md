@@ -9,6 +9,7 @@ roadly/
 ├── apps/
 │   ├── widget/        # embeddable widget (self-mounting bundle)
 │   ├── dashboard/     # admin dashboard (Vite SPA)
+│   ├── demo-host/     # "Acme Notes", a fake customer app embedding the widget (Next.js)
 │   └── api/           # NestJS backend
 ├── packages/
 │   └── shared/        # shared types, API contracts, utilities
@@ -116,6 +117,11 @@ Four access modes, all resolved via guards on `apps/api/src/auth/guards/`, never
 - Self-built: JWT access tokens + refresh tokens, httpOnly cookies.
 - **MVP:** a single role. Beyond authentication, `WorkspaceMembershipGuard` enforces workspace membership on workspace-scoped resources — an `Agent` can only view/change data within a `Workspace` they belong to. There are no global management routes: agents are created only via `POST /auth/signup`, and `/workspaces` only lists the Agent's own and creates new ones.
 - **Future:** role-based guards (admin vs. regular) restrict admin-only actions once multiple roles exist.
+
+### Demo host (`apps/demo-host`)
+
+- Next.js App Router. A fake customer SaaS ("Acme Notes") that embeds the widget the way a customer would: only through the hosted `widget.js` and `Roadly.init`, with signed identity from its own `/api/roadly-token` route. It imports nothing from `apps/widget` or `packages/shared`.
+- Exempt from the Tailwind/no-CSS-files rule in `code-standards.md`: it's a stand-in for a customer's app, styled with one plain `globals.css`.
 
 ## Widget Embedding Model
 
