@@ -5,5 +5,6 @@ export interface Agent {
   name: string;
   email: string;
   language: Language | null;
+  isDemo: boolean;
   createdAt: string;
 }

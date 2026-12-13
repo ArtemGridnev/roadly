@@ -1,18 +1,27 @@
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { hash } from 'bcryptjs';
+import { Prisma } from '@prisma/client';
 import { prisma } from '../prisma-test-client';
 
 function getCookies(response: request.Response): string[] {
   return response.get('Set-Cookie') as unknown as string[];
 }
 
-export async function createAgentInWorkspace(workspaceId: string) {
+export async function createAgentInWorkspace(
+  workspaceId: string,
+  data: Partial<Prisma.AgentCreateInput> = {},
+) {
   const email = `agent-${Date.now()}-${Math.random()}@example.com`;
   const password = 'super-secret';
 
   const agent = await prisma.agent.create({
-    data: { name: 'Test Agent', email, passwordHash: await hash(password, 10) },
+    data: {
+      name: 'Test Agent',
+      email,
+      passwordHash: await hash(password, 10),
+      ...data,
+    },
   });
 
   await prisma.workspaceMember.create({
@@ -46,8 +55,9 @@ async function login(
 export async function loginAsAgentInWorkspace(
   app: INestApplication,
   workspaceId: string,
+  data: Partial<Prisma.AgentCreateInput> = {},
 ): Promise<string> {
-  const { email, password } = await createAgentInWorkspace(workspaceId);
+  const { email, password } = await createAgentInWorkspace(workspaceId, data);
   return login(app, email, password);
 }
 

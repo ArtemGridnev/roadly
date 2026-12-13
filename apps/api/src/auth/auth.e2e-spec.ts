@@ -15,9 +15,14 @@ describe('AuthController (e2e)', () => {
     await app.close();
   });
 
-  async function createAgent(email: string, password: string) {
+  async function createAgent(email: string, password: string, isDemo = false) {
     return prisma.agent.create({
-      data: { name: 'Jane Doe', email, passwordHash: await hash(password, 10) },
+      data: {
+        name: 'Jane Doe',
+        email,
+        passwordHash: await hash(password, 10),
+        isDemo,
+      },
     });
   }
 
@@ -275,6 +280,24 @@ describe('AuthController (e2e)', () => {
       expect(response.body.passwordHash).toBeUndefined();
     });
 
+    it('reports a demo agent', async () => {
+      await createAgent('demo@example.com', 'super-secret', true);
+      const login = await request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ email: 'demo@example.com', password: 'super-secret' })
+        .expect(201);
+      const accessCookie = getCookies(login).find((c) =>
+        c.startsWith('access_token='),
+      )!;
+
+      const response = await request(app.getHttpServer())
+        .get('/auth/me')
+        .set('Cookie', [accessCookie])
+        .expect(200);
+
+      expect(response.body.isDemo).toBe(true);
+    });
+
     it('rejects a request with no access token', async () => {
       await request(app.getHttpServer()).get('/auth/me').expect(401);
     });
@@ -360,6 +383,25 @@ describe('AuthController (e2e)', () => {
 
       const unchanged = await prisma.agent.findUniqueOrThrow({
         where: { id: other.id },
+      });
+      expect(unchanged.language).toBeNull();
+    });
+
+    it('rejects a demo agent and keeps its language', async () => {
+      const agent = await createAgent('demo@example.com', 'super-secret', true);
+      const accessCookie = await loginAndGetAccessCookie(
+        'demo@example.com',
+        'super-secret',
+      );
+
+      await request(app.getHttpServer())
+        .patch('/auth/me')
+        .set('Cookie', [accessCookie])
+        .send({ language: 'he' })
+        .expect(403);
+
+      const unchanged = await prisma.agent.findUniqueOrThrow({
+        where: { id: agent.id },
       });
       expect(unchanged.language).toBeNull();
     });

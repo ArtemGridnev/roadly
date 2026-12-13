@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Patch, Post, UseGuards } from '@nestjs/common';
 import { WorkspaceMembershipGuard } from '../auth/guards/workspace-membership.guard';
+import { ForbidDemoAgentGuard } from '../auth/guards/forbid-demo-agent.guard';
 import { CurrentWorkspace } from '../auth/decorators/current-workspace.decorator';
 import type { ResolvedWorkspace } from '../auth/types/auth-context';
 import { WorkspaceIdentityService } from './workspace-identity.service';
@@ -21,6 +22,7 @@ export class WorkspaceIdentityController {
     return this.workspaceIdentityService.getStatus(workspace.id);
   }
 
+  @UseGuards(ForbidDemoAgentGuard)
   @Post('secret')
   rotateSecret(
     @CurrentWorkspace() workspace: ResolvedWorkspace,

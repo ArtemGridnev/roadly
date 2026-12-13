@@ -5,6 +5,7 @@ export const agent: Agent = {
   name: 'Ada Lovelace',
   email: 'ada@example.com',
   language: null,
+  isDemo: false,
   createdAt: '2026-10-12T00:00:00.000Z',
 }
 

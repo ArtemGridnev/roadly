@@ -57,3 +57,15 @@ aws lambda update-function-code --function-name roadly-demo-host --image-uri "${
 ```
 
 Server-only env vars change with `aws lambda update-function-configuration --environment`.
+
+## Demo agent
+
+Anyone can sign in with `DEMO_DASHBOARD_EMAIL`, so that Agent is marked `isDemo` in the API database. A demo
+agent can't rotate the identity secret (that would break `ROADLY_HOST_SECRET` here) or save a language
+(the next visitor would get it). After deploying an API version with `isDemo`, run once against prod:
+
+```sql
+UPDATE "Agent" SET "isDemo" = true, "language" = NULL WHERE email = '<DEMO_DASHBOARD_EMAIL>';
+```
+
+It applies from the next request, open sessions included.

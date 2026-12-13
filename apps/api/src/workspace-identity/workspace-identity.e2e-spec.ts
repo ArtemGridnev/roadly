@@ -114,6 +114,28 @@ describe('WorkspaceIdentityController (e2e)', () => {
       expect(await getStatus()).toMatchObject({ hasSecret: true });
     });
 
+    it('rejects a demo agent and keeps the secret', async () => {
+      await rotateSecret();
+      const before = await prisma.workspace.findUniqueOrThrow({
+        where: { id: workspaceId },
+      });
+      const demoCookie = await loginAsAgentInWorkspace(app, workspaceId, {
+        isDemo: true,
+      });
+
+      await request(app.getHttpServer())
+        .post('/workspace-identity/secret')
+        .set('Cookie', [demoCookie])
+        .set(WORKSPACE_ID_HEADER, workspaceId)
+        .expect(403);
+
+      const after = await prisma.workspace.findUniqueOrThrow({
+        where: { id: workspaceId },
+      });
+      expect(after.identitySecret).toBe(before.identitySecret);
+      expect(after.previousIdentitySecret).toBeNull();
+    });
+
     it('keeps the previous secret for 24 hours when rotating', async () => {
       await rotateSecret();
       const { identitySecret: first } =
