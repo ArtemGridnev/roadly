@@ -17,6 +17,11 @@ Update this file whenever the current phase, active feature, or implementation s
   - `GET /api/roadly-token` returns a plain-text HS256 JWT signed with `jose` and `ROADLY_HOST_SECRET`: `{ user_id, name, email }`, 5 min expiry. The API reads `user_id`, not `sub`. A "Roadly demo" box at the top explains the page in three steps: open Feedback, switch user (the switcher lives here; the header shows the current user), and open the dashboard with its sign-in details (only when `DEMO_DASHBOARD_*` are set).
   - `turbo.json` build outputs include `.next/**` (minus cache). One Vitest test for the token claims, algorithm and expiry. Browser-checked against the deployed API: signed sessions created for Alice and, after switching, Bob.
   - Deployed like `roadly-api`: Docker image (Next.js standalone + Lambda Web Adapter) on Lambda behind an HTTP API Gateway, with CloudFront in front at https://d2szsppmfbziil.cloudfront.net. CloudFront sends `X-Forwarded-Host` so Next.js accepts server actions. Redeploy steps are in `apps/demo-host/README.md`. Browser-checked on the deployed URL.
+- **Database warmup (`feat/dashboard-db-warmup`, stacked on `feat/api-lambda-deploy`)**:
+  - The dashboard calls `GET /health/db` once on load, before the first render and on any page, to wake a scaled-to-zero database. Fire-and-forget: failures are ignored.
+
+- **Health endpoints (`feat/api-lambda-deploy`)**:
+  - Public `GET /health` (`{ status: 'ok' }`, no database) and `GET /health/db` (`SELECT 1`, 500 if the database is down), in a new `HealthModule`. The Nest boilerplate `AppController`/`AppService` (`/health` returning `Hello World!`) is removed.
 
 - **Widget integration and browser tests (`chore/widget-tests`)**:
   - The widget gets a test stack: Vitest + Testing Library in a separate `vitest.config.ts` (the protected `vite.config.ts` is untouched), helpers in `src/test/` (`mockApi`, fixtures, `openWidget`), and a `test` script, so `pnpm test` runs it.

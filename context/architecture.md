@@ -143,6 +143,7 @@ Four access modes, all resolved via guards on `apps/api/src/auth/guards/`, never
 
 - **Public (widget):** list requests, submit request (casts the author's vote), upvote / remove own vote — scoped to the identity passed by the host.
 - **Admin (dashboard, authenticated):** manage requests, change status, (future) comments.
+- **Health (public):** `GET /health` returns `{ status: 'ok' }` without touching the database; `GET /health/db` runs `SELECT 1` and returns the same, or a 500 if the database is unreachable. Used to wake a scaled-to-zero database.
 
 ## Build & Deploy (planned)
 
