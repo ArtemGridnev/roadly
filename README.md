@@ -15,9 +15,9 @@ Your users submit and vote on ideas through a widget that drops into any web app
 
 | | |
 |---|---|
-| **Acme Notes** (a fake customer app with the widget embedded) | <ACME_NOTES_URL> |
-| **Admin dashboard** | <DASHBOARD_URL> |
-| Demo login | `<DEMO_EMAIL>` / `<DEMO_PASSWORD>` |
+| **Acme Notes** (a fake customer app with the widget embedded) | https://d2szsppmfbziil.cloudfront.net |
+| **Admin dashboard** | https://dxmgycutp1gv5.cloudfront.net |
+| Demo login | `roadly@demo.com` / `mnE2zXXEuseq38T` |
 
 1. Open Acme Notes, open the feedback widget, submit a request and vote on a few.
 2. Sign in to the dashboard. Your request is in **Backlog**.
@@ -79,7 +79,7 @@ pnpm + Turborepo monorepo:
 | **API** | NestJS, Prisma, PostgreSQL | |
 | **Shared** | TypeScript + zod | One API contract for every app |
 | **Demo host** | Next.js | |
-| **Infra** | AWS Lambda + API Gateway, RDS, CloudFront, <DASHBOARD_HOST> | |
+| **Infra** | AWS Lambda + API Gateway, RDS, CloudFront | |
 | **Tooling** | pnpm workspaces, Turborepo, Jest (API e2e), Vitest, Playwright | |
 
 ## Run it locally
