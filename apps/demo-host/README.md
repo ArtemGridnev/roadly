@@ -69,3 +69,26 @@ UPDATE "Agent" SET "isDemo" = true, "language" = NULL WHERE email = '<DEMO_DASHB
 ```
 
 It applies from the next request, open sessions included.
+
+## Demo data reset
+
+The Lambda `roadly-demo-reset` replaces the requests, contacts and votes in the `acme-notes` Workspace with
+the data in `apps/api/src/demo-seed/demo-data.ts`. Alice, Bob and Carol keep their contacts, so open widget
+sessions keep working. It refuses a Workspace without an `isDemo` member.
+
+It uses the `roadly-api` image with the command `dist/demo-seed/lambda.handler`, in the same VPC subnets and
+security group, with `DATABASE_URL`, `NODE_EXTRA_CA_CERTS` and `SEED_WORKSPACE_SLUG=acme-notes`. It isn't
+scheduled yet. To run it:
+
+```bash
+aws lambda invoke --function-name roadly-demo-reset --cli-read-timeout 150 /dev/stdout
+```
+
+After changing the demo data, build and push the API image (see `roadly-api`), then point the function at it:
+
+```bash
+aws lambda update-function-code --function-name roadly-demo-reset \
+  --image-uri 087339356862.dkr.ecr.eu-north-1.amazonaws.com/roadly-api:<tag>
+```
+
+To try it locally: `SEED_WORKSPACE_SLUG=<slug> pnpm --filter @roadly/api seed:demo`.
