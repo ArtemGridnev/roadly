@@ -1,60 +1,114 @@
-# Feature Request & Roadmap Board — Project Plan
+# Roadly
 
-## Overview
-A feedback and roadmap tool with two surfaces:
+**Feature requests and a public roadmap, embedded right inside your product.**
 
-1. **Embeddable Widget** — public-facing, embedded inside a third-party host app. End users submit feature requests and vote on existing ones.
-2. **Admin Dashboard** — standalone app for managing the board: updating status, moderating, responding to comments.
+Your users submit and vote on ideas through a widget that drops into any web app. Your team triages them on a drag-and-drop roadmap in a separate dashboard.
 
-## Stack
+- Embeddable widget isolated in Shadow DOM, ships its own React, served from a CDN
+- Two-step widget identity: works unsigned on paste, then upgrades to host-signed JWTs
+- Multi-tenant: one deployment serves many workspaces; an agent can belong to several
+- NestJS on AWS Lambda + RDS, TypeScript end to end, one API contract shared by every app
 
-**Frontend**
-- React + TypeScript
-- Redux Toolkit + RTK Query
-- dnd-kit (drag-and-drop status board)
+![Submitting a request in the widget and moving it on the roadmap](docs/assets/demo.gif)
 
-**Backend**
-- NestJS
-- Database: TBD (schema design in progress)
+## Live demo
 
-## Auth Design
+| | |
+|---|---|
+| **Acme Notes** (a fake customer app with the widget embedded) | <ACME_NOTES_URL> |
+| **Admin dashboard** | <DASHBOARD_URL> |
+| Demo login | `<DEMO_EMAIL>` / `<DEMO_PASSWORD>` |
 
-**Widget (end users)**
-- **MVP:** identified but unverified. The host app passes the current user's id/name/email directly into the widget's init call (e.g. `Widget.init({ userId, name, email })`). No signing, no secret, no backend token generation. This trusts the host app's claimed identity by design and is documented as a known trade-off.
-- **Post-MVP:** identity verification via a signed, short-lived JWT. The host app's backend signs a payload containing the user's identity with a shared secret; the widget passes this token at init instead of raw user data; the backend verifies the signature and expiry before trusting the identity. Prevents user impersonation.
+1. Open Acme Notes, open the feedback widget, submit a request and vote on a few.
+2. Sign in to the dashboard. Your request is in **Backlog**.
+3. Drag it to **Planned**, then reopen the widget to see the new status.
 
-**Admin Dashboard**
-- Self-built authentication: JWT/sessions, refresh tokens, role-based guards (admin vs. regular user).
+_The demo account can't change workspace security settings. The first load can take a few seconds while the database wakes up._
 
-## Feature Scope
+## What's interesting here
 
-### Core (MVP)
-1. Submit feature request (title, description)
-2. Public list view, sortable by votes / newest
-3. Upvote — one vote per user per request
-4. Status board — Backlog / Planned / In Progress / Shipped, drag-and-drop (admin)
-5. Dashboard authentication
-6. Widget identity: identified but unverified (host app passes user data directly)
+### Embedding in a page you don't control
 
-### Stretch
-7. Identity verification for the widget (signed, short-lived JWT)
-8. Comments
-9. Admin vs. regular user roles
-10. Filtering (status, "my requests")
-11. Pagination
-12. Status-change notifications (email or in-app)
+The widget is a single `<script>` tag that runs on other companies' websites, so it can't assume anything about the host: no shared React, no predictable CSS, no `document.body` it owns.
 
-### Nice-to-have
-13. Duplicate-request detection on submit
-14. Public read-only roadmap embed
-15. Basic analytics (top requesters, vote trends)
+- Built with Vite in library mode into one self-mounting bundle (~128 kB gzipped) that **ships its own React**
+- Renders inside **Shadow DOM**, so host styles can't break it and its styles can't leak out
+- TanStack Query instead of Redux to keep the bundle lean; the dashboard, which has no such limit, uses Redux Toolkit
+- Themeable through `Roadly.init({ theme })`
 
-## Redux Slices (planned)
-- `requestsSlice` — normalized requests list (entity adapter), filters/sort state
-- `boardSlice` — column order, drag state
-- RTK Query API slice — server calls, optimistic updates on upvote
+### Trusting a user you never authenticated
 
-## Next Steps
-- Finalize DB schema (entities: User, FeatureRequest, Vote, Comment)
-- Decide ORM (Prisma vs TypeORM)
-- Scaffold repo structure
+The widget runs inside someone else's app, so Roadly never sees a login. The host just tells us who the user is. Trusting that blindly would let anyone holding the public widget key impersonate any user.
+
+Roadly uses a **two-step install**:
+
+1. **Paste and it works:** the host passes `{ id, name, email }` and gets a short-lived session token. This is fine for trying it out, but the identity is unverified and labeled that way in the dashboard.
+2. **Secure step:** the host's backend signs a JWT with a per-workspace secret. Once a signed token has been seen, the workspace can **require** signed identity, and unsigned sessions end on their next request.
+
+Details: HS256 pinned, `exp` at most 1h away, secrets AES-256-GCM encrypted at rest, rotation with a 24h grace period, bearer tokens kept in memory rather than cookies (browsers block third-party cookies).
+→ [ADR 0004](docs/adr/0004-widget-identity.md)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Customer["Customer's product (e.g. Acme Notes)"]
+    Host[Host app] -->|Roadly.init| Widget[Widget<br/>Shadow DOM]
+    HostBE[Host backend] -.->|signs JWT| Host
+  end
+  CDN[CloudFront<br/>widget.js] --> Widget
+  Agent[Product team] --> Dash[Dashboard SPA]
+  Widget -->|x-widget-key + session token| APIGW[API Gateway]
+  Dash -->|cookie + x-workspace-id| APIGW
+  APIGW --> API[NestJS API<br/>on Lambda]
+  API --> DB[(PostgreSQL<br/>RDS)]
+```
+
+pnpm + Turborepo monorepo:
+
+- `apps/widget`: the embeddable widget · `apps/dashboard`: the admin SPA · `apps/api`: NestJS + Prisma
+- `apps/demo-host`: Acme Notes, a Next.js app that embeds the widget the way a customer would
+- `packages/shared`: types and zod schemas used by all of the above
+
+## Tech stack
+
+| | Stack | Notable choice |
+|---|---|---|
+| **Widget** | React, TanStack Query, Radix (unstyled) + Tailwind, Vite library mode | Shadow DOM, ships its own React |
+| **Dashboard** | React, Redux Toolkit + RTK Query, React Router, shadcn/ui, dnd-kit, TanStack Table, react-i18next (EN/HE, RTL) | |
+| **API** | NestJS, Prisma, PostgreSQL | |
+| **Shared** | TypeScript + zod | One API contract for every app |
+| **Demo host** | Next.js | |
+| **Infra** | AWS Lambda + API Gateway, RDS, CloudFront, <DASHBOARD_HOST> | |
+| **Tooling** | pnpm workspaces, Turborepo, Jest (API e2e), Vitest, Playwright | |
+
+## Run it locally
+
+Requires Node 20+, pnpm and Docker.
+
+```bash
+pnpm install
+cp apps/api/.env.example apps/api/.env                 # then fill in the secrets
+cp apps/dashboard/.env.example apps/dashboard/.env
+cp apps/demo-host/.env.example apps/demo-host/.env.local
+pnpm --filter @roadly/api db:up
+pnpm --filter @roadly/api exec prisma migrate deploy
+pnpm dev                                               # Postgres + every app
+pnpm --filter widget build && pnpm --filter widget preview   # serves widget.js
+```
+
+| App | URL |
+|---|---|
+| API | http://localhost:3001 |
+| Dashboard | http://localhost:5173 |
+| Widget bundle | http://localhost:4173/widget.js |
+| Widget playground | http://localhost:5175 |
+| Acme Notes | http://localhost:3000 |
+
+Then sign up in the dashboard, create a workspace, and fill in `apps/demo-host/.env.local`: the widget key from **Install → Connect**, and `http://localhost:4173/widget.js` as the widget URL.
+
+Tests: `pnpm test` · `pnpm --filter @roadly/api test:e2e` (uses `apps/api/.env.test`) · `pnpm --filter widget test:e2e`
+
+---
+
+**Further reading:** [architecture](context/architecture.md) · [design decisions](docs/adr/) · [domain glossary](CONTEXT.md)
