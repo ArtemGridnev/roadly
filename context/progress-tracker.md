@@ -12,6 +12,12 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Completed
 
+- **Demo data reset (`feat/api-demo-reset`)**:
+  - `apps/api/src/demo-seed/`: `seedDemo(prisma, slug)` replaces the Workspace's requests, contacts and votes with `demo-data.ts` (25 contacts incl. Alice/Bob/Carol, 21 requests, 234 votes), dates relative to the run, in one transaction. Refuses a Workspace with no `isDemo` member. Lambda handler and `seed:demo` script both read `SEED_WORKSPACE_SLUG`.
+  - Tests: 3 e2e (replaces data and is repeatable, refuses a non-demo Workspace, leaves other Workspaces alone). The refusal test failed with the check removed.
+  - Deployed as Lambda `roadly-demo-reset` (API image `roadly-api:demo-reset-20261216`, command `dist/demo-seed/lambda.handler`, `roadly-api`'s VPC). Run once on `acme-notes`; checked through the admin API and widget sessions for Alice and Bob. Steps in `apps/demo-host/README.md`. Not scheduled.
+  - The widget votes rate-limit e2e test failed in 2 of 5 full-suite runs and passed alone; unrelated to this change (the seed spec sends no HTTP), still flaky.
+
 - **Demo agent restrictions (`feat/api-demo-agent-restrictions`)**:
   - `Agent.isDemo` (default false, set only in the database) is in `AgentResponseDto`. `ForbidDemoAgentGuard` reads the Agent and returns 403 to a demo agent on `POST /workspace-identity/secret` and `PATCH /auth/me`. Creating Workspaces, the signed-identity switch and request/contact changes stay allowed; demo data isn't reset.
   - Dashboard: a demo agent's language choice stays in `localStorage` (no `PATCH /auth/me`), and the secret button is disabled with a note. The demo agent's saved `language` is set to null so the browser's choice wins on reload.
@@ -297,6 +303,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Open Questions
 
+- Demo reset: run `roadly-demo-reset` daily (EventBridge Scheduler)? Should it also delete Workspaces visitors create as the demo agent, and reset the signed-identity switch?
 - Customers using TypeScript have no published type for `window.Roadly` (the demo host declares its own in `roadly.d.ts`). Publish one: an npm types package, or a `.d.ts` hosted next to `widget.js`?
 - Shared `createWorkspaceSchema` only requires a non-empty slug; format, length and reserved words live only in the API DTO, so the dashboard learns about a bad slug from a 400. Move the rules into the shared schema (protected) so the form checks them before sending?
 - Dashboard bundle is one 521 kB chunk (165 kB gzipped) and Vite warns past 500 kB. Route-level code splitting once more pages land?
