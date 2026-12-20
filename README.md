@@ -2,11 +2,11 @@
 
 **Feature requests and a public roadmap, embedded right inside your product.**
 
-Your users submit and vote on ideas through a widget that drops into any web app. Your team triages them on a drag-and-drop roadmap in a separate dashboard.
+Your users submit and vote on ideas through a widget that drops into any web app. You triage them on a drag-and-drop roadmap in a separate dashboard.
 
 - Embeddable widget isolated in Shadow DOM, ships its own React, served from a CDN
 - Two-step widget identity: works unsigned on paste, then upgrades to host-signed JWTs
-- Multi-tenant: one deployment serves many workspaces; an agent can belong to several
+- Multi-tenant: one deployment serves many isolated workspaces, and one account can run several
 - NestJS on AWS Lambda + RDS, TypeScript end to end, one API contract shared by every app
 
 ![Submitting a request in the widget and moving it on the roadmap](docs/assets/demo.gif)
@@ -24,6 +24,8 @@ Your users submit and vote on ideas through a widget that drops into any web app
 3. Drag it to **Planned**, then reopen the widget to see the new status.
 
 _The demo account can't change workspace security settings. The first load can take a few seconds while the database wakes up._
+
+_Not built yet: inviting teammates. Each workspace has one member for now, but the data model already supports several (`WorkspaceMember` is many-to-many)._
 
 ## What's interesting here
 
@@ -57,7 +59,7 @@ flowchart LR
     HostBE[Host backend] -.->|signs JWT| Host
   end
   CDN[CloudFront<br/>widget.js] --> Widget
-  Agent[Product team] --> Dash[Dashboard SPA]
+  Agent[Product owner] --> Dash[Dashboard SPA]
   Widget -->|x-widget-key + session token| APIGW[API Gateway]
   Dash -->|cookie + x-workspace-id| APIGW
   APIGW --> API[NestJS API<br/>on Lambda]
@@ -108,7 +110,3 @@ pnpm --filter widget build && pnpm --filter widget preview   # serves widget.js
 Then sign up in the dashboard, create a workspace, and fill in `apps/demo-host/.env.local`: the widget key from **Install → Connect**, and `http://localhost:4173/widget.js` as the widget URL.
 
 Tests: `pnpm test` · `pnpm --filter @roadly/api test:e2e` (uses `apps/api/.env.test`) · `pnpm --filter widget test:e2e`
-
----
-
-**Further reading:** [architecture](context/architecture.md) · [design decisions](docs/adr/) · [domain glossary](CONTEXT.md)
