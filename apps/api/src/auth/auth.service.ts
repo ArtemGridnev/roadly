@@ -46,9 +46,7 @@ export class AuthService {
     return AgentResponseDto.fromEntity(agent);
   }
 
-  async login(
-    agent: AgentResponseDto,
-  ): Promise<{
+  async login(agent: AgentResponseDto): Promise<{
     accessToken: string;
     refreshToken: string;
     agent: AgentResponseDto;
@@ -56,9 +54,7 @@ export class AuthService {
     return this.issueTokenPair(agent);
   }
 
-  async signup(
-    createAgentDto: CreateAgentDto,
-  ): Promise<{
+  async signup(createAgentDto: CreateAgentDto): Promise<{
     accessToken: string;
     refreshToken: string;
     agent: AgentResponseDto;
@@ -107,9 +103,7 @@ export class AuthService {
     );
   }
 
-  async rotateRefreshToken(
-    refreshToken: string,
-  ): Promise<{
+  async rotateRefreshToken(refreshToken: string): Promise<{
     accessToken: string;
     refreshToken: string;
     agent: AgentResponseDto;
@@ -126,9 +120,7 @@ export class AuthService {
     return this.issueTokenPair(agent);
   }
 
-  private async issueTokenPair(
-    agent: AgentResponseDto,
-  ): Promise<{
+  private async issueTokenPair(agent: AgentResponseDto): Promise<{
     accessToken: string;
     refreshToken: string;
     agent: AgentResponseDto;

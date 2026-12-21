@@ -259,7 +259,10 @@ describe('WidgetVotesController (e2e)', () => {
         await request(app.getHttpServer())
           .post('/widget/feature-requests/missing/votes')
           .set(WIDGET_KEY_HEADER, widgetKey)
-          .set('Authorization', widgetSessionHeader(app, contactId, workspaceId))
+          .set(
+            'Authorization',
+            widgetSessionHeader(app, contactId, workspaceId),
+          )
           .expect(404);
       }
 

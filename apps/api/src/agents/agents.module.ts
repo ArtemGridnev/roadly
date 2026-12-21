@@ -3,6 +3,6 @@ import { AgentsService } from './agents.service';
 
 @Module({
   providers: [AgentsService],
-  exports: [AgentsService]
+  exports: [AgentsService],
 })
 export class AgentsModule {}
