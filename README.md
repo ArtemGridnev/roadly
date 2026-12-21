@@ -25,8 +25,6 @@ Your users submit and vote on ideas through a widget that drops into any web app
 
 _The demo account can't change workspace security settings. The first load can take a few seconds while the database wakes up._
 
-_Not built yet: inviting teammates. Each workspace has one member for now, but the data model already supports several (`WorkspaceMember` is many-to-many)._
-
 ## What's interesting here
 
 ### Embedding in a page you don't control
