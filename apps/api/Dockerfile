@@ -1,6 +1,7 @@
 FROM node:22-slim AS build
 RUN corepack enable
 WORKDIR /repo
+ENV PRISMA_CLI_BINARY_TARGETS=linux-arm64-openssl-3.0.x
 COPY . .
 RUN pnpm install --frozen-lockfile
 RUN pnpm --filter=@roadly/api exec prisma generate

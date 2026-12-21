@@ -153,3 +153,4 @@ Four access modes, all resolved via guards on `apps/api/src/auth/guards/`, never
 - Widget builds to a static bundle served from a CDN-friendly URL.
 - Dashboard builds to static assets (Vite).
 - API deployed as a Node service with a managed Postgres instance: `pnpm build`, then `pnpm start:prod` (`node dist/main`). Set `TRUST_PROXY` to the number of proxies in front of it (usually `1` on a PaaS) so rate limiting sees client IPs; unset trusts none.
+- Database migrations: `src/migrate.ts` runs `prisma migrate deploy`. It is meant to run as its own Lambda from the API image (`dist/migrate.handler`) and reads `DATABASE_URL`.

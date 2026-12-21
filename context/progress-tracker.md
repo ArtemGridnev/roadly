@@ -12,6 +12,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Completed
 
+- **Migration handler (`feat/api-migrate-lambda`)**:
+  - `apps/api/src/migrate.ts` is a Lambda handler that runs `prisma migrate deploy` and fails the invocation if it fails. `dotenv` is now a production dependency because `prisma.config.ts` imports it.
+  - Checked by hand on macOS from a `pnpm deploy --prod` output against a temporary in-process Postgres (PGlite) (all migrations applied, repeat run is a no-op, unreachable database rejects).
+  - The API image sets `PRISMA_CLI_BINARY_TARGETS=linux-arm64-openssl-3.0.x`, because the Debian build stage otherwise installs an engine that can't run on Amazon Linux. ARM Lambdas only. Checked in the built ARM image with a read-only filesystem and a non-root user against Postgres 16. Not deployed.
+
 - **Demo data reset (`feat/api-demo-reset`)**:
   - `apps/api/src/demo-seed/`: `seedDemo(prisma, slug)` replaces the Workspace's requests, contacts and votes with `demo-data.ts` (25 contacts incl. Alice/Bob/Carol, 21 requests, 234 votes), dates relative to the run, in one transaction. Refuses a Workspace with no `isDemo` member. Lambda handler and `seed:demo` script both read `SEED_WORKSPACE_SLUG`.
   - Tests: 3 e2e (replaces data and is repeatable, refuses a non-demo Workspace, leaves other Workspaces alone). The refusal test failed with the check removed.
