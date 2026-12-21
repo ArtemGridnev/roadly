@@ -5,7 +5,7 @@ import { Strategy, ExtractJwt } from 'passport-jwt';
 import { Request } from 'express';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
-import { REFRESH_COOKIE_NAME } from '../utils/authCookie';
+import { getCookie, REFRESH_COOKIE_NAME } from '../utils/authCookie';
 import { RefreshTokenPayload } from '../dto/refresh-token-payload.dto';
 import { AuthService } from '../auth.service';
 
@@ -20,9 +20,7 @@ export class RefreshTokenStrategy extends PassportStrategy(
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([
-        (req: Request) => {
-          return req?.cookies?.[REFRESH_COOKIE_NAME];
-        },
+        (req: Request) => getCookie(req, REFRESH_COOKIE_NAME) ?? null,
       ]),
       ignoreExpiration: false,
       secretOrKey: configService.getOrThrow<string>('REFRESH_TOKEN_SECRET'),
@@ -31,7 +29,7 @@ export class RefreshTokenStrategy extends PassportStrategy(
   }
 
   async validate(req: Request, payload: unknown): Promise<RefreshTokenPayload> {
-    const refreshToken = req?.cookies?.[REFRESH_COOKIE_NAME];
+    const refreshToken = getCookie(req, REFRESH_COOKIE_NAME)!;
 
     await this.authService.validateRefreshToken(refreshToken);
 

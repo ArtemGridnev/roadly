@@ -1,4 +1,4 @@
-import express, { Response } from 'express';
+import express, { Request, Response } from 'express';
 
 const isProd = process.env.NODE_ENV === 'production';
 
@@ -19,6 +19,11 @@ const REFRESH_COOKIE_OPTIONS: express.CookieOptions = {
   path: '/',
   maxAge: 1000 * 60 * 60 * 24 * 90,
 };
+
+export function getCookie(req: Request, name: string): string | undefined {
+  const cookies = req.cookies as Record<string, string | undefined> | undefined;
+  return cookies?.[name];
+}
 
 export function setAccessCookie(res: Response, token: string) {
   res.cookie(ACCESS_COOKIE_NAME, token, ACCESS_COOKIE_OPTIONS);

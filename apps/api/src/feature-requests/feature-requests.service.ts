@@ -56,7 +56,9 @@ export class FeatureRequestsService {
           : { createdAt: 'desc' },
     });
 
-    return featureRequests.map(FeatureRequestResponseDto.fromEntity);
+    return featureRequests.map((featureRequest) =>
+      FeatureRequestResponseDto.fromEntity(featureRequest),
+    );
   }
 
   async findOne(id: string): Promise<FeatureRequestResponseDto> {

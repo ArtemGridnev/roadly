@@ -1,4 +1,10 @@
-import { IsNotEmpty, IsNotIn, IsString, Length, Matches } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsNotIn,
+  IsString,
+  Length,
+  Matches,
+} from 'class-validator';
 
 export const RESERVED_WORKSPACE_SLUGS = [
   'login',

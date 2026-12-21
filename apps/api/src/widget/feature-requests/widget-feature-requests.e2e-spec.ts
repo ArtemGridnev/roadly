@@ -144,7 +144,10 @@ describe('WidgetFeatureRequestsController (e2e)', () => {
         const response = await request(app.getHttpServer())
           .get('/widget/feature-requests')
           .set(WIDGET_KEY_HEADER, widgetKey)
-          .set('Authorization', widgetSessionHeader(app, contactId, workspaceId))
+          .set(
+            'Authorization',
+            widgetSessionHeader(app, contactId, workspaceId),
+          )
           .expect(200);
 
         expect(
@@ -162,7 +165,10 @@ describe('WidgetFeatureRequestsController (e2e)', () => {
         const response = await request(app.getHttpServer())
           .get('/widget/feature-requests')
           .set(WIDGET_KEY_HEADER, widgetKey)
-          .set('Authorization', widgetSessionHeader(app, otherContact.id, otherContact.workspaceId))
+          .set(
+            'Authorization',
+            widgetSessionHeader(app, otherContact.id, otherContact.workspaceId),
+          )
           .expect(200);
 
         expect(
@@ -185,7 +191,10 @@ describe('WidgetFeatureRequestsController (e2e)', () => {
         await request(app.getHttpServer())
           .get('/widget/feature-requests')
           .set(WIDGET_KEY_HEADER, widgetKey)
-          .set('Authorization', widgetSessionHeader(app, 'does-not-exist', workspaceId))
+          .set(
+            'Authorization',
+            widgetSessionHeader(app, 'does-not-exist', workspaceId),
+          )
           .expect(401);
       });
     });
@@ -227,7 +236,10 @@ describe('WidgetFeatureRequestsController (e2e)', () => {
         const response = await request(app.getHttpServer())
           .get('/widget/feature-requests')
           .set(WIDGET_KEY_HEADER, widgetKey)
-          .set('Authorization', widgetSessionHeader(app, contactId, workspaceId))
+          .set(
+            'Authorization',
+            widgetSessionHeader(app, contactId, workspaceId),
+          )
           .expect(200);
 
         expect(
@@ -250,7 +262,10 @@ describe('WidgetFeatureRequestsController (e2e)', () => {
         const response = await request(app.getHttpServer())
           .get('/widget/feature-requests')
           .set(WIDGET_KEY_HEADER, widgetKey)
-          .set('Authorization', widgetSessionHeader(app, contactId, workspaceId))
+          .set(
+            'Authorization',
+            widgetSessionHeader(app, contactId, workspaceId),
+          )
           .expect(200);
 
         expect(JSON.stringify(response.body)).not.toContain(otherContactId);
@@ -260,7 +275,10 @@ describe('WidgetFeatureRequestsController (e2e)', () => {
         const response = await request(app.getHttpServer())
           .get('/widget/feature-requests')
           .set(WIDGET_KEY_HEADER, widgetKey)
-          .set('Authorization', widgetSessionHeader(app, contactId, workspaceId))
+          .set(
+            'Authorization',
+            widgetSessionHeader(app, contactId, workspaceId),
+          )
           .expect(200);
 
         const serialized = JSON.stringify(response.body);
@@ -300,8 +318,14 @@ describe('WidgetFeatureRequestsController (e2e)', () => {
           });
 
         const oldPopular = await createRequest('Old popular', '2026-01-01');
-        const midTiedOlder = await createRequest('Mid tied older', '2026-02-01');
-        const midTiedNewer = await createRequest('Mid tied newer', '2026-03-01');
+        const midTiedOlder = await createRequest(
+          'Mid tied older',
+          '2026-02-01',
+        );
+        const midTiedNewer = await createRequest(
+          'Mid tied newer',
+          '2026-03-01',
+        );
         const newUnpopular = await createRequest('New unpopular', '2026-04-01');
 
         oldPopularId = oldPopular.id;
@@ -509,7 +533,10 @@ describe('WidgetFeatureRequestsController (e2e)', () => {
       await request(app.getHttpServer())
         .get('/widget/feature-requests/mine')
         .set(WIDGET_KEY_HEADER, widgetKey)
-        .set('Authorization', widgetSessionHeader(app, outsider.id, outsider.workspaceId))
+        .set(
+          'Authorization',
+          widgetSessionHeader(app, outsider.id, outsider.workspaceId),
+        )
         .expect(401);
     });
   });
@@ -595,7 +622,10 @@ describe('WidgetFeatureRequestsController (e2e)', () => {
       await request(app.getHttpServer())
         .post('/widget/feature-requests')
         .set(WIDGET_KEY_HEADER, widgetKey)
-        .set('Authorization', widgetSessionHeader(app, otherContact.id, otherContact.workspaceId))
+        .set(
+          'Authorization',
+          widgetSessionHeader(app, otherContact.id, otherContact.workspaceId),
+        )
         .send({ title: 'Dark mode', description: 'Please add dark mode' })
         .expect(401);
     });
@@ -607,7 +637,10 @@ describe('WidgetFeatureRequestsController (e2e)', () => {
         await request(app.getHttpServer())
           .post('/widget/feature-requests')
           .set(WIDGET_KEY_HEADER, widgetKey)
-          .set('Authorization', widgetSessionHeader(app, contactId, workspaceId))
+          .set(
+            'Authorization',
+            widgetSessionHeader(app, contactId, workspaceId),
+          )
           .send(body)
           .expect(201);
       }

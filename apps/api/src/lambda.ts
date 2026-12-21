@@ -16,5 +16,5 @@ async function bootstrap(): Promise<Handler> {
 
 export const handler: Handler = async (event, context, callback) => {
   cached ??= await bootstrap();
-  return cached(event, context, callback);
+  return cached(event, context, callback) as Promise<unknown>;
 };

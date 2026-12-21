@@ -6,7 +6,7 @@ import {
   HttpStatus,
   Patch,
   Post,
-  Request,
+  Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
@@ -14,10 +14,11 @@ import { AuthService } from './auth.service';
 import { LocalAuthGuard } from './guards/local-auth.guard';
 import { Public } from './decorators/public.decorator';
 import { AgentLoginDto } from './dto/agent-login.dto';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import {
   clearAccessCookie,
   clearRefreshCookie,
+  getCookie,
   REFRESH_COOKIE_NAME,
   setAccessCookie,
   setRefreshCookie,
@@ -43,7 +44,7 @@ export class AuthController {
   @Post('login')
   async login(
     @Res({ passthrough: true }) res: Response,
-    @Request() req,
+    @Req() req: Request & { user: AgentResponseDto },
     @Body() _loginDto: AgentLoginDto,
   ): Promise<AgentLoginResponseDto> {
     const { accessToken, refreshToken, agent } = await this.authService.login(
@@ -95,9 +96,9 @@ export class AuthController {
   @Post('refresh')
   async refresh(
     @Res({ passthrough: true }) res: Response,
-    @Request() req,
+    @Req() req: Request,
   ): Promise<TokenRefreshResponseDto> {
-    const refreshToken = req.cookies[REFRESH_COOKIE_NAME];
+    const refreshToken = getCookie(req, REFRESH_COOKIE_NAME)!;
     const {
       accessToken,
       refreshToken: newRefreshToken,
@@ -115,9 +116,9 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async logout(
     @Res({ passthrough: true }) res: Response,
-    @Request() req,
+    @Req() req: Request,
   ): Promise<void> {
-    const refreshToken: string | undefined = req.cookies?.[REFRESH_COOKIE_NAME];
+    const refreshToken = getCookie(req, REFRESH_COOKIE_NAME);
 
     if (refreshToken) {
       await this.authService.logout(refreshToken);

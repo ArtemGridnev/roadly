@@ -65,7 +65,7 @@ Before writing new code:
 
 ## After Implementation
 
-1. Run `npm run lint` to check for linting errors.
+1. Run `pnpm lint`. It must pass with 0 errors. Pre-existing errors are not an exception: fix them, or stop and report them.
 2. Run `npm run build` to verify the change compiles and builds cleanly.
 3. Run relevant unit tests: `npx vitest run src/path/to/file.test.ts`.
 4. Update `progress-tracker.md` to reflect completed work.
