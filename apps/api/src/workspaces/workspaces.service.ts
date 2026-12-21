@@ -33,7 +33,9 @@ export class WorkspacesService {
       orderBy: { createdAt: 'desc' },
     });
 
-    return workspaces.map(WorkspaceResponseDto.fromEntity);
+    return workspaces.map((workspace) =>
+      WorkspaceResponseDto.fromEntity(workspace),
+    );
   }
 
   async findOne(id: string): Promise<WorkspaceResponseDto> {

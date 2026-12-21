@@ -3,6 +3,9 @@ import request from 'supertest';
 import { hash } from 'bcryptjs';
 import { prisma } from '../../test/prisma-test-client';
 import { createTestingApp } from 'test/utils/create-testing-app';
+import { AgentResponseDto } from '../agents/dto/agent-response.dto';
+import { AgentLoginResponseDto } from './dto/agent-login-response.dto';
+import { TokenRefreshResponseDto } from './dto/token-refresh-response.dto';
 
 describe('AuthController (e2e)', () => {
   let app: INestApplication;
@@ -42,9 +45,10 @@ describe('AuthController (e2e)', () => {
       const cookies = getCookies(response);
       expect(cookies.some((c) => c.startsWith('access_token='))).toBe(true);
       expect(cookies.some((c) => c.startsWith('refresh_token='))).toBe(true);
-      expect(response.body.message).toBe('Login successfully');
-      expect(response.body.agent).toMatchObject({ email: 'jane@example.com' });
-      expect(response.body.agent.passwordHash).toBeUndefined();
+      const body = response.body as AgentLoginResponseDto;
+      expect(body.message).toBe('Login successfully');
+      expect(body.agent).toMatchObject({ email: 'jane@example.com' });
+      expect(body.agent).not.toHaveProperty('passwordHash');
     });
 
     it('rejects an unknown email with 401, not 404', async () => {
@@ -114,7 +118,8 @@ describe('AuthController (e2e)', () => {
         .set('Cookie', [refreshCookie])
         .expect(201);
 
-      expect(response.body.agent).toMatchObject({ email: 'jane@example.com' });
+      const body = response.body as TokenRefreshResponseDto;
+      expect(body.agent).toMatchObject({ email: 'jane@example.com' });
 
       const newCookies = getCookies(response);
       expect(newCookies.some((c) => c.startsWith('access_token='))).toBe(true);
@@ -160,12 +165,13 @@ describe('AuthController (e2e)', () => {
       const cookies = getCookies(response);
       expect(cookies.some((c) => c.startsWith('access_token='))).toBe(true);
       expect(cookies.some((c) => c.startsWith('refresh_token='))).toBe(true);
-      expect(response.body.agent).toMatchObject({
+      const body = response.body as AgentLoginResponseDto;
+      expect(body.agent).toMatchObject({
         name: 'Jane Doe',
         email: 'jane@example.com',
       });
-      expect(response.body.agent.passwordHash).toBeUndefined();
-      expect(response.body.agent.language).toBeNull();
+      expect(body.agent).not.toHaveProperty('passwordHash');
+      expect(body.agent.language).toBeNull();
     });
 
     it('saves the language chosen at signup', async () => {
@@ -179,7 +185,8 @@ describe('AuthController (e2e)', () => {
         })
         .expect(201);
 
-      expect(response.body.agent.language).toBe('he');
+      const body = response.body as AgentLoginResponseDto;
+      expect(body.agent.language).toBe('he');
     });
 
     it('rejects an unsupported language at signup', async () => {
@@ -277,7 +284,7 @@ describe('AuthController (e2e)', () => {
         .expect(200);
 
       expect(response.body).toMatchObject({ email: 'jane@example.com' });
-      expect(response.body.passwordHash).toBeUndefined();
+      expect(response.body).not.toHaveProperty('passwordHash');
     });
 
     it('reports a demo agent', async () => {
@@ -295,7 +302,7 @@ describe('AuthController (e2e)', () => {
         .set('Cookie', [accessCookie])
         .expect(200);
 
-      expect(response.body.isDemo).toBe(true);
+      expect((response.body as AgentResponseDto).isDemo).toBe(true);
     });
 
     it('rejects a request with no access token', async () => {
@@ -352,19 +359,19 @@ describe('AuthController (e2e)', () => {
         email: 'jane@example.com',
         language: 'he',
       });
-      expect(response.body.passwordHash).toBeUndefined();
+      expect(response.body).not.toHaveProperty('passwordHash');
 
       const me = await request(app.getHttpServer())
         .get('/auth/me')
         .set('Cookie', [accessCookie])
         .expect(200);
-      expect(me.body.language).toBe('he');
+      expect((me.body as AgentResponseDto).language).toBe('he');
 
       const login = await request(app.getHttpServer())
         .post('/auth/login')
         .send({ email: 'jane@example.com', password: 'super-secret' })
         .expect(201);
-      expect(login.body.agent.language).toBe('he');
+      expect((login.body as AgentLoginResponseDto).agent.language).toBe('he');
     });
 
     it('only changes the signed-in agent', async () => {

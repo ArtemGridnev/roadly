@@ -6,7 +6,7 @@ import { Request } from 'express';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 import { AccessTokenPayload } from '../dto/access-token-payload.dto';
-import { ACCESS_COOKIE_NAME } from '../utils/authCookie';
+import { ACCESS_COOKIE_NAME, getCookie } from '../utils/authCookie';
 
 @Injectable()
 export class AccessTokenStrategy extends PassportStrategy(
@@ -16,16 +16,14 @@ export class AccessTokenStrategy extends PassportStrategy(
   constructor(configService: ConfigService) {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([
-        (req: Request) => {
-          return req?.cookies?.[ACCESS_COOKIE_NAME];
-        },
+        (req: Request) => getCookie(req, ACCESS_COOKIE_NAME) ?? null,
       ]),
       ignoreExpiration: false,
       secretOrKey: configService.getOrThrow<string>('ACCESS_TOKEN_SECRET'),
     });
   }
 
-  async validate(payload: unknown): Promise<AccessTokenPayload> {
+  validate(payload: unknown): AccessTokenPayload {
     const accessTokenPayload = plainToInstance(AccessTokenPayload, payload);
     const errors = validateSync(accessTokenPayload);
 

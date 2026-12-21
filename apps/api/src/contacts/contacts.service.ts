@@ -89,7 +89,7 @@ export class ContactsService {
       orderBy: { createdAt: 'desc' },
     });
 
-    return contacts.map(ContactResponseDto.fromEntity);
+    return contacts.map((contact) => ContactResponseDto.fromEntity(contact));
   }
 
   async findOne(workspaceId: string, id: string): Promise<ContactResponseDto> {

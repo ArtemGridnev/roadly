@@ -18,7 +18,9 @@ export class WorkspaceMembersService {
       orderBy: { createdAt: 'desc' },
     });
 
-    return workspaceMembers.map(WorkspaceMemberResponseDto.fromEntity);
+    return workspaceMembers.map((workspaceMember) =>
+      WorkspaceMemberResponseDto.fromEntity(workspaceMember),
+    );
   }
 
   async findOne(

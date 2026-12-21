@@ -1,11 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { ThrottlerGuard } from '@nestjs/throttler';
+import { Request } from 'express';
 
 @Injectable()
 export class LoginThrottlerGuard extends ThrottlerGuard {
-  protected async getTracker(req: Record<string, any>): Promise<string> {
-    const email = String(req.body?.email ?? '').toLowerCase();
+  protected getTracker(req: Request): Promise<string> {
+    const body = req.body as { email?: string } | undefined;
+    const email = String(body?.email ?? '').toLowerCase();
 
-    return `${req.ip}:${email}`;
+    return Promise.resolve(`${req.ip}:${email}`);
   }
 }
