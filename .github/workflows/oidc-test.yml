@@ -10,6 +10,12 @@ jobs:
     steps:
       - uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::<ACCOUNT>:role/roadly-ci
-          aws-region: us-east-1
+          role-to-assume: arn:aws:iam::087339356862:role/roadly-ci
+          aws-region: eu-north-1
       - run: aws sts get-caller-identity
+
+
+
+
+
+
