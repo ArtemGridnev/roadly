@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: roadly
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: roadly
+        ports: ["5434:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://roadly:test@localhost:5434/roadly
+      ACCESS_TOKEN_SECRET: ci-access-token-secret
+      REFRESH_TOKEN_SECRET: ci-refresh-token-secret
+      WIDGET_SESSION_SECRET: ci-widget-session-secret
+      IDENTITY_SECRET_ENCRYPTION_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @roadly/api exec prisma generate
+      - run: pnpm --filter widget exec playwright install --with-deps chromium
+      - run: pnpm turbo run lint type-check test
+      - run: pnpm turbo run test:e2e --env-mode=loose
