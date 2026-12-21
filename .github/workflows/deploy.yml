@@ -1,0 +1,152 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: eu-north-1
+  ECR_REPOSITORY: roadly-api
+  API_FUNCTION: roadly-api
+  MIGRATE_FUNCTION: roadly-migrate
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: roadly
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: roadly
+        ports: ["5434:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://roadly:test@localhost:5434/roadly
+      ACCESS_TOKEN_SECRET: ci-access-token-secret
+      REFRESH_TOKEN_SECRET: ci-refresh-token-secret
+      WIDGET_SESSION_SECRET: ci-widget-session-secret
+      IDENTITY_SECRET_ENCRYPTION_KEY: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @roadly/api exec prisma generate
+      - run: pnpm --filter widget exec playwright install --with-deps chromium
+      - run: pnpm turbo run lint test
+      - run: pnpm turbo run test:e2e --env-mode=loose
+
+  backend:
+    needs: test
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          platforms: linux/arm64
+          provenance: false
+          push: true
+          tags: ${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Point migrate Lambda at the new image
+        run: |
+          IMAGE=${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+          aws lambda update-function-code --function-name $MIGRATE_FUNCTION --image-uri $IMAGE > /dev/null
+          aws lambda wait function-updated-v2 --function-name $MIGRATE_FUNCTION
+
+      - name: Run migrations
+        run: |
+          aws lambda invoke \
+            --function-name $MIGRATE_FUNCTION \
+            --cli-read-timeout 900 \
+            --query FunctionError --output text \
+            response.json > function-error.txt
+          echo "--- migration output ---"
+          cat response.json; echo
+          if [ "$(cat function-error.txt)" != "None" ]; then
+            echo "Migration failed, API deploy skipped"
+            exit 1
+          fi
+
+      - name: Deploy API Lambda
+        run: |
+          IMAGE=${{ steps.ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+          aws lambda update-function-code --function-name $API_FUNCTION --image-uri $IMAGE > /dev/null
+          aws lambda wait function-updated-v2 --function-name $API_FUNCTION
+
+      - name: Smoke test
+        run: curl --fail --retry 5 --retry-delay 10 --max-time 30 "${{ vars.API_URL }}/health"
+
+  frontend:
+    needs: backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build dashboard + widget
+        run: pnpm turbo build --filter=@roadly/dashboard --filter=widget
+        env:
+          VITE_API_URL: ${{ vars.API_URL }}
+          VITE_WIDGET_URL: ${{ vars.WIDGET_URL }}
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Upload dashboard
+        run: |
+          aws s3 sync apps/dashboard/dist s3://${{ vars.DASHBOARD_BUCKET }} \
+            --delete --exclude index.html \
+            --cache-control "public,max-age=31536000,immutable"
+          aws s3 cp apps/dashboard/dist/index.html s3://${{ vars.DASHBOARD_BUCKET }}/index.html \
+            --cache-control "no-cache"
+
+      - name: Upload widget
+        run: |
+          aws s3 cp apps/widget/dist/widget.js s3://${{ vars.WIDGET_BUCKET }}/widget.js \
+            --cache-control "public,max-age=300"
+
+      - name: Invalidate CloudFront
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id ${{ vars.DASHBOARD_DISTRIBUTION_ID }} --paths "/index.html" > /dev/null
