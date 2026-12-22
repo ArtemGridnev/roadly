@@ -12,6 +12,10 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Completed
 
+- **Input length limits (`fix/api-input-length-limits`)**:
+  - `@MaxLength` on every user-typed string in the API DTOs: feature request `title` 200 and `description` 5000 (admin and widget), names 255 (Agent, Workspace), emails 254 (Agent, login, Contact), passwords 128 (signup, login), vote `contactId` 255. DTO layer only: no column limits in the schema, no `.max()` in the shared zod schemas or forms yet.
+  - Tests: 1 e2e (widget `POST /widget/feature-requests` rejects a 5001-character description). It failed with the limit removed.
+
 - **Migration handler (`feat/api-migrate-lambda`)**:
   - `apps/api/src/migrate.ts` is a Lambda handler that runs `prisma migrate deploy` and fails the invocation if it fails. `dotenv` is now a production dependency because `prisma.config.ts` imports it.
   - Checked by hand on macOS from a `pnpm deploy --prod` output against a temporary in-process Postgres (PGlite) (all migrations applied, repeat run is a no-op, unreachable database rejects).

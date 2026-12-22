@@ -6,14 +6,17 @@ import {
   IsOptional,
   IsString,
   IsStrongPassword,
+  MaxLength,
 } from 'class-validator';
 
 export class CreateAgentDto {
   @IsString()
   @IsNotEmpty()
+  @MaxLength(255)
   readonly name!: string;
 
   @IsEmail()
+  @MaxLength(254)
   readonly email!: string;
 
   @IsString()
@@ -24,6 +27,7 @@ export class CreateAgentDto {
     minNumbers: 1,
     minSymbols: 0,
   })
+  @MaxLength(128)
   readonly password!: string;
 
   @IsOptional()

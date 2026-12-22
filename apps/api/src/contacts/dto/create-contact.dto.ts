@@ -12,5 +12,6 @@ export class CreateContactDto {
   readonly name!: string;
 
   @IsEmail()
+  @MaxLength(254)
   readonly email!: string;
 }
