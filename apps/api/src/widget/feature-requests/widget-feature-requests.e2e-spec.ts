@@ -589,6 +589,15 @@ describe('WidgetFeatureRequestsController (e2e)', () => {
         .expect(400);
     });
 
+    it('rejects a description longer than 5000 characters', async () => {
+      await request(app.getHttpServer())
+        .post('/widget/feature-requests')
+        .set(WIDGET_KEY_HEADER, widgetKey)
+        .set('Authorization', widgetSessionHeader(app, contactId, workspaceId))
+        .send({ title: 'Dark mode', description: 'a'.repeat(5001) })
+        .expect(400);
+    });
+
     it('rejects a client-supplied workspaceId or authorId', async () => {
       await request(app.getHttpServer())
         .post('/widget/feature-requests')

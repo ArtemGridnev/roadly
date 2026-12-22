@@ -3,6 +3,7 @@ import {
   IsNotIn,
   IsString,
   Length,
+  MaxLength,
   Matches,
 } from 'class-validator';
 
@@ -18,6 +19,7 @@ export const RESERVED_WORKSPACE_SLUGS = [
 export class CreateWorkspaceDto {
   @IsString()
   @IsNotEmpty()
+  @MaxLength(255)
   readonly name!: string;
 
   @IsString()
