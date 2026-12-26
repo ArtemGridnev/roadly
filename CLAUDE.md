@@ -3,12 +3,17 @@
 **IMPORTANT:** every branch is named `<type>/<scope>-<topic>`. Check the name against this rule before creating a branch, including when a request only says "create a branch".
 
 - `<type>`: `feat`, `fix`, `refactor` or `chore`.
-- `<scope>`: the app or package the change is in: `api`, `dashboard`, `widget` or `shared`. For work outside them, name the area instead (`context`, `db`, `monorepo`).
+- `<scope>`: the app or package the change is in: `api`, `dashboard`, `widget` or `shared`. When the change spans more than one of them, use `monorepo`. For work outside them, name the area instead (`context`, `db`).
 - `<topic>`: a few kebab-case words.
 
-Right: `feat/dashboard-roadmap-url-filters`, `fix/api-prod-start`. Wrong: `feat/roadmap-url-filters` (no scope).
+One change is one branch, even when it touches several apps. Split it into commits per app (see Commits), not into branches per app.
 
-If a branch was created with a wrong name and isn't pushed yet, rename it with `git branch -m`.
+Right: `feat/dashboard-roadmap-url-filters`, `fix/api-prod-start`, `refactor/monorepo-remove-request-category` (api, dashboard and widget). Wrong: `feat/roadmap-url-filters` (no scope); `feat/api-x` plus `feat/dashboard-x` for one change.
+
+The scope describes the change as it ends up. If the name no longer fits, for example a `dashboard` branch that now also changes the API:
+
+- No PR yet: rename the branch with `git branch -m`. If it was pushed, push the new name and delete the old remote branch.
+- PR open: keep the branch and edit the PR title to the right scope.
 
 ## Commits
 
