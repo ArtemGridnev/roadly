@@ -2,7 +2,14 @@ import { useId, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { createWorkspaceSchema, type CreateWorkspaceInput, type Workspace } from '@roadly/shared'
+import {
+  createWorkspaceSchema,
+  NAME_MAX,
+  SLUG_MAX,
+  SLUG_MIN,
+  type CreateWorkspaceInput,
+  type Workspace,
+} from '@roadly/shared'
 import { getErrorStatus } from '@/api/errors'
 import { FormField } from '@/components/FormField'
 import { Button } from '@/components/ui/button'
@@ -27,6 +34,7 @@ export function CreateWorkspaceForm({ onCreated }: CreateWorkspaceFormProps) {
   const {
     register,
     handleSubmit,
+    getValues,
     setError,
     setValue,
     formState: { errors, isSubmitted },
@@ -49,7 +57,7 @@ export function CreateWorkspaceForm({ onCreated }: CreateWorkspaceFormProps) {
     } else if (status === 400) {
       setError('slug', {
         type: 'server',
-        message: t('workspaces.form.urlInvalid'),
+        message: t('workspaces.form.urlInvalid', { min: SLUG_MIN, max: SLUG_MAX }),
       })
     }
   })
@@ -60,12 +68,23 @@ export function CreateWorkspaceForm({ onCreated }: CreateWorkspaceFormProps) {
       ? t('workspaces.form.failed')
       : null
 
+  const nameError =
+    errors.name?.type === 'too_big'
+      ? t('workspaces.form.nameTooLong', { max: NAME_MAX })
+      : errors.name && t('workspaces.form.nameError')
+
   const slugError =
-    errors.slug?.type === 'server' ? errors.slug.message : errors.slug && t('workspaces.form.urlError')
+    errors.slug?.type === 'server'
+      ? errors.slug.message
+      : !errors.slug
+        ? undefined
+        : getValues('slug')
+          ? t('workspaces.form.urlInvalid', { min: SLUG_MIN, max: SLUG_MAX })
+          : t('workspaces.form.urlError')
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-      <FormField id={ids.name} label={t('workspaces.form.name')} error={errors.name && t('workspaces.form.nameError')}>
+      <FormField id={ids.name} label={t('workspaces.form.name')} error={nameError}>
         <Input
           id={ids.name}
           dir="auto"

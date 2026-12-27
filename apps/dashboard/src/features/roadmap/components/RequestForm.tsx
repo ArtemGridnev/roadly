@@ -1,5 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
+  FEATURE_REQUEST_DESCRIPTION_MAX,
+  FEATURE_REQUEST_TITLE_MAX,
   updateFeatureRequestSchema,
   type FeatureRequest,
   type UpdateFeatureRequestInput,
@@ -61,9 +63,18 @@ export function RequestForm({ request, ref }: RequestFormProps) {
     }
   })
 
+  const titleError =
+    errors.title?.type === 'too_big'
+      ? t('roadmap.form.titleTooLong', { max: FEATURE_REQUEST_TITLE_MAX })
+      : errors.title && t('roadmap.form.titleError')
+  const descriptionError =
+    errors.description?.type === 'too_big'
+      ? t('roadmap.form.descriptionTooLong', { max: FEATURE_REQUEST_DESCRIPTION_MAX })
+      : errors.description && t('roadmap.form.descriptionError')
+
   return (
     <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-      <FormField id={ids.title} label={t('roadmap.form.title')} error={errors.title && t('roadmap.form.titleError')}>
+      <FormField id={ids.title} label={t('roadmap.form.title')} error={titleError}>
         <Input
           id={ids.title}
           dir="auto"
@@ -73,7 +84,7 @@ export function RequestForm({ request, ref }: RequestFormProps) {
         />
       </FormField>
 
-      <FormField id={ids.description} label={t('roadmap.form.description')} error={errors.description && t('roadmap.form.descriptionError')}>
+      <FormField id={ids.description} label={t('roadmap.form.description')} error={descriptionError}>
         <Textarea
           id={ids.description}
           dir="auto"
