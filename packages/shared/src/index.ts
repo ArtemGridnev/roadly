@@ -24,6 +24,19 @@ export type {
   RoadlyInitOptions,
 } from './widget/init-options';
 
+export {
+  FEATURE_REQUEST_TITLE_MAX,
+  FEATURE_REQUEST_DESCRIPTION_MAX,
+  NAME_MAX,
+  EMAIL_MAX,
+  PASSWORD_MIN,
+  PASSWORD_MAX,
+  ID_MAX,
+  SLUG_MIN,
+  SLUG_MAX,
+  SLUG_PATTERN,
+} from './api/limits';
+
 export { agentLoginSchema } from './api/auth';
 export type {
   AgentLoginInput,
