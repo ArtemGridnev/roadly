@@ -3,9 +3,13 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   createWidgetFeatureRequestSchema,
+  FEATURE_REQUEST_DESCRIPTION_MAX,
+  FEATURE_REQUEST_TITLE_MAX,
   type CreateWidgetFeatureRequestInput,
 } from '@roadly/shared'
+import { ApiError } from '../../api/client'
 import { useCreateFeatureRequest } from '../../api/feature-requests'
+import type { Messages } from '../../i18n/locales/en'
 import { useLanguage } from '../../i18n/use-language'
 import { useWidgetSession } from '../../session/widget-session'
 import { Button } from '../ui/Button'
@@ -15,6 +19,18 @@ import { TextInput } from '../ui/TextInput'
 import { TextArea } from '../ui/TextArea'
 
 const trim = (value: string) => value.trim()
+
+function sendErrorMessage(error: Error | null, messages: Messages['newRequest']) {
+  if (!error) {
+    return null
+  }
+
+  if (!(error instanceof ApiError)) {
+    return messages.sendFailed
+  }
+
+  return error.status === 429 ? messages.sendRateLimited : messages.sendFailedServer
+}
 
 interface NewRequestFormProps {
   onSent: () => void
@@ -49,14 +65,21 @@ export function NewRequestForm({ onSent }: NewRequestFormProps) {
 
   const errorMessage = identifyError
     ? t.newRequest.identifyFailed
-    : createFeatureRequest.isError
-      ? t.newRequest.sendFailed
-      : null
+    : sendErrorMessage(createFeatureRequest.error, t.newRequest)
+
+  const titleError =
+    errors.title?.type === 'too_big'
+      ? t.newRequest.titleTooLong(FEATURE_REQUEST_TITLE_MAX)
+      : errors.title && t.newRequest.titleError
+  const descriptionError =
+    errors.description?.type === 'too_big'
+      ? t.newRequest.descriptionTooLong(FEATURE_REQUEST_DESCRIPTION_MAX)
+      : errors.description && t.newRequest.descriptionError
 
   return (
     <form noValidate onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
-        <FormField id={ids.title} label={t.newRequest.titleLabel} error={errors.title && t.newRequest.titleError}>
+        <FormField id={ids.title} label={t.newRequest.titleLabel} error={titleError}>
           <TextInput
             id={ids.title}
             autoFocus
@@ -71,7 +94,7 @@ export function NewRequestForm({ onSent }: NewRequestFormProps) {
         <FormField
           id={ids.description}
           label={t.newRequest.descriptionLabel}
-          error={errors.description && t.newRequest.descriptionError}
+          error={descriptionError}
         >
           <TextArea
             id={ids.description}
