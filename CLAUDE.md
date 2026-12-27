@@ -19,8 +19,7 @@ The scope describes the change as it ends up. If the name no longer fits, for ex
 
 **IMPORTANT:** split commits by app, one commit per app or package. Check the split before committing, including when a change looks like one logical unit.
 
-- Message: `<type>(<scope>): <subject>`, one short line, no body, no `Co-Authored-By`. `<scope>` is `api`, `dashboard` or `widget`. For work outside them, leave it out or name the area (`context`).
-- `packages/shared` goes in the commit of the API change it belongs to.
+- Message: `<type>(<scope>): <subject>`, one short line, no body, no `Co-Authored-By`. `<scope>` is `api`, `dashboard`, `widget` or `shared`. For work outside them, leave it out or name the area (`context`).
 - Context docs go in the commit of the app they describe.
 - Order the commits so each one type-checks. When removing something, the apps that use it go first; when adding something, the API and `packages/shared` go first.
 - Ask for approval before every commit (see `context/ai-workflow-rules.md`).
