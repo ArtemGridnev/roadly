@@ -34,6 +34,7 @@ export class SignedIdentityClaims {
 
   @IsOptional()
   @IsEmail()
+  @MaxLength(254)
   readonly email?: string;
 
   @IsNumber()
