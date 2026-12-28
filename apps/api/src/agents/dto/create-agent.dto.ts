@@ -12,7 +12,7 @@ import {
 export class CreateAgentDto {
   @IsString()
   @IsNotEmpty()
-  @MaxLength(255)
+  @MaxLength(100)
   readonly name!: string;
 
   @IsEmail()

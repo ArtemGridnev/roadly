@@ -1,4 +1,5 @@
 import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import { CutToLength } from '../decorators/cut-to-length.decorator';
 
 export class CreateContactDto {
   @IsString()
@@ -8,7 +9,8 @@ export class CreateContactDto {
 
   @IsString()
   @IsNotEmpty()
-  @MaxLength(255)
+  @CutToLength(100)
+  @MaxLength(100)
   readonly name!: string;
 
   @IsEmail()

@@ -58,6 +58,15 @@ test('says which password rules are still missing', async () => {
   )
 })
 
+test('flags a password that is too long without sending', async () => {
+  const { signup, user } = setup(() => ({ status: 201 }))
+
+  await fillForm(user, { password: `Analytical1${'a'.repeat(118)}` })
+
+  expect(screen.getByLabelText('Password')).toHaveAccessibleDescription('Use 128 characters or fewer.')
+  expect(signup).not.toHaveBeenCalled()
+})
+
 test('creates the account with trimmed details and lands on onboarding', async () => {
   const { signup, router, user } = setup(() => ({
     status: 201,

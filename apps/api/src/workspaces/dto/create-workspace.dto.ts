@@ -19,7 +19,7 @@ export const RESERVED_WORKSPACE_SLUGS = [
 export class CreateWorkspaceDto {
   @IsString()
   @IsNotEmpty()
-  @MaxLength(255)
+  @MaxLength(100)
   readonly name!: string;
 
   @IsString()

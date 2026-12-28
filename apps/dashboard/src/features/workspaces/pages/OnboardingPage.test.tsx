@@ -62,6 +62,20 @@ test('flags empty fields without sending', async () => {
   expect(createWorkspace).not.toHaveBeenCalled()
 })
 
+test('explains the URL rules without sending an invalid URL', async () => {
+  const { createWorkspace, user } = setup()
+
+  await user.type(await screen.findByLabelText('Name'), 'Acme')
+  await user.clear(screen.getByLabelText('URL'))
+  await user.type(screen.getByLabelText('URL'), 'ac')
+  await user.click(screen.getByRole('button', { name: 'Create workspace' }))
+
+  expect(screen.getByLabelText('URL')).toHaveAccessibleDescription(
+    "That URL can't be used. Use 3–40 lowercase letters, numbers, and hyphens.",
+  )
+  expect(createWorkspace).not.toHaveBeenCalled()
+})
+
 test('creates the workspace with trimmed details and lands on install', async () => {
   const { createWorkspace, router, user } = setup()
 

@@ -1,8 +1,12 @@
 import { z } from 'zod';
+import {
+  FEATURE_REQUEST_DESCRIPTION_MAX,
+  FEATURE_REQUEST_TITLE_MAX,
+} from './limits';
 
 export const createWidgetFeatureRequestSchema = z.object({
-  title: z.string().min(1),
-  description: z.string().min(1),
+  title: z.string().min(1).max(FEATURE_REQUEST_TITLE_MAX),
+  description: z.string().min(1).max(FEATURE_REQUEST_DESCRIPTION_MAX),
 });
 
 export type CreateWidgetFeatureRequestInput = z.infer<

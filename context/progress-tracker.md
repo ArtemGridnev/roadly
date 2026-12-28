@@ -12,8 +12,14 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Completed
 
+- **Form length limits (`fix/monorepo-form-length-limits`)**:
+  - `packages/shared` exports the limits (`FEATURE_REQUEST_TITLE_MAX`, `FEATURE_REQUEST_DESCRIPTION_MAX`, `NAME_MAX`, `EMAIL_MAX`, `PASSWORD_MAX`, `ID_MAX`) and the zod schemas use them in `.max()`. The API doesn't import `packages/shared`, so its `@MaxLength` values repeat the numbers.
+  - Widget new-request form and dashboard request, signup and create-workspace forms show a "too long" message for `too_big` errors. Widget send errors are split: no response says check your connection, 429 says wait a minute, any other status says something went wrong on our side.
+  - `PASSWORD_MIN` (8) replaces the `8` in the zod schemas, the signup password rules and the password copy (`{{min}}`). The workspace slug schema now matches the API (`SLUG_MIN` 3, `SLUG_MAX` 40, `SLUG_PATTERN`), the dashboard `slugify` cuts at `SLUG_MAX`, and the form shows the URL rules for a non-empty invalid slug without sending it. Reserved slugs are still checked only by the API.
+  - Tests: widget 2 (too-long title, 429) and the 500 test now expects the server wording; dashboard 3 (too-long request title, too-long signup password, invalid slug not sent). Each failed with its check removed.
+
 - **Input length limits (`fix/api-input-length-limits`)**:
-  - `@MaxLength` on every user-typed string in the API DTOs: feature request `title` 200 and `description` 5000 (admin and widget), names 255 (Agent, Workspace), emails 254 (Agent, login, Contact), passwords 128 (signup, login), vote `contactId` 255. DTO layer only: no column limits in the schema, no `.max()` in the shared zod schemas or forms yet.
+  - `@MaxLength` on every user-typed string in the API DTOs: feature request `title` 200 and `description` 5000 (admin and widget), names 100 (Agent, Workspace), emails 254 (Agent, login, Contact), passwords 128 (signup, login), vote `contactId` 255. DTO layer only: no column limits in the schema.
   - Tests: 1 e2e (widget `POST /widget/feature-requests` rejects a 5001-character description). It failed with the limit removed.
 
 - **Migration handler (`feat/api-migrate-lambda`)**:
@@ -87,7 +93,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 - **Widget rate limits (`feat/api-widget-rate-limits`)**:
   - `WidgetThrottlerGuard` tracks by IP + resolved Workspace, and runs after the auth guard, so an invalid key gets a 401 without using up a limit. Per minute: `POST /widget/contacts` 60, `POST /widget/feature-requests` 10, each of `POST` and `DELETE` votes 60. Reads aren't limited.
-  - `CreateContactDto` caps `externalId` and `name` at 255 characters. `createContactSchema` in `packages/shared` isn't used by any app and doesn't have the caps.
+  - `CreateContactDto` caps `externalId` at 255 characters. Contact `name` is cut to 100 (`CutToLength`) in `CreateContactDto` and the signed identity claims instead of rejected, because the host sends it and the user can't fix it. `createContactSchema` in `packages/shared` isn't used by any app and has no `name` cap.
   - Counters are in memory, so limits are per API instance. Scaling out would need shared storage.
   - e2e 160/160; each new test failed before the change. Type-check and build clean, changed files pass lint.
 

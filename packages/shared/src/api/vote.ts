@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { ID_MAX } from './limits';
 
 export const createVoteSchema = z.object({
-  contactId: z.string().min(1),
+  contactId: z.string().min(1).max(ID_MAX),
 });
 
 export type CreateVoteInput = z.infer<typeof createVoteSchema>;

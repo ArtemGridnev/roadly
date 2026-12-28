@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router'
-import { agentLoginSchema, type AgentLoginInput } from '@roadly/shared'
+import { agentLoginSchema, PASSWORD_MIN, type AgentLoginInput } from '@roadly/shared'
 import { getErrorStatus } from '@/api/errors'
 import { FormField } from '@/components/FormField'
 import { Button } from '@/components/ui/button'
@@ -71,7 +71,7 @@ export function LoginPage() {
           <FormField
             id={ids.password}
             label={t('auth.password')}
-            error={errors.password && t('auth.login.passwordError')}
+            error={errors.password && t('auth.login.passwordError', { min: PASSWORD_MIN })}
           >
             <Input
               id={ids.password}

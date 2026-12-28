@@ -51,6 +51,7 @@
 - Controllers stay thin: validate input and delegate. Logic lives in services.
 - Access the database through Prisma in services — never in controllers.
 - Validate all incoming data at the boundary (DTOs). Never trust request input.
+- Strings that are stored or costly to process (passwords, tokens) have a maximum length in the DTO. If a user types the value into a form, the shared zod schema has the same limit. IDs used only for lookup don't need one.
 - Put auth/role checks in guards — no ad-hoc permission checks scattered through services.
 
 ## API Layer

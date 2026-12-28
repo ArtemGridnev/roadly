@@ -3,7 +3,13 @@ import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link } from 'react-router'
-import { createAgentSchema, type CreateAgentInput } from '@roadly/shared'
+import {
+  createAgentSchema,
+  NAME_MAX,
+  PASSWORD_MAX,
+  PASSWORD_MIN,
+  type CreateAgentInput,
+} from '@roadly/shared'
 import { getErrorStatus } from '@/api/errors'
 import { FormField } from '@/components/FormField'
 import { Button } from '@/components/ui/button'
@@ -14,7 +20,7 @@ import { fieldDescriptionId } from '@/lib/field-ids'
 import { useSignupMutation } from '../api/auth-api'
 
 const PASSWORD_RULES = [
-  { key: 'length', test: (value: string) => value.length >= 8 },
+  { key: 'length', test: (value: string) => value.length >= PASSWORD_MIN },
   { key: 'lowercase', test: (value: string) => /[a-z]/.test(value) },
   { key: 'uppercase', test: (value: string) => /[A-Z]/.test(value) },
   { key: 'number', test: (value: string) => /[0-9]/.test(value) },
@@ -73,15 +79,23 @@ export function SignupPage() {
       t('auth.invalidEmail')
     ) : undefined
 
-  const passwordHint = t('auth.signup.passwordHint')
+  const passwordHint = t('auth.signup.passwordHint', { min: PASSWORD_MIN })
   const missingPasswordRules = PASSWORD_RULES.filter((rule) => !rule.test(password)).map((rule) =>
-    t(`auth.signup.passwordRules.${rule.key}`),
+    t(`auth.signup.passwordRules.${rule.key}`, { min: PASSWORD_MIN }),
   )
-  const passwordError = missingPasswordRules.length
-    ? t('auth.signup.passwordNeeds', {
-        list: new Intl.ListFormat(language, { type: 'conjunction' }).format(missingPasswordRules),
-      })
-    : passwordHint
+  const passwordError =
+    errors.password?.type === 'too_big'
+      ? t('auth.signup.passwordTooLong', { max: PASSWORD_MAX })
+      : missingPasswordRules.length
+        ? t('auth.signup.passwordNeeds', {
+            list: new Intl.ListFormat(language, { type: 'conjunction' }).format(missingPasswordRules),
+          })
+        : passwordHint
+
+  const nameError =
+    errors.name?.type === 'too_big'
+      ? t('auth.signup.nameTooLong', { max: NAME_MAX })
+      : errors.name && t('auth.signup.nameError')
 
   return (
     <Card className="w-full max-w-sm">
@@ -92,7 +106,7 @@ export function SignupPage() {
 
       <CardContent>
         <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
-          <FormField id={ids.name} label={t('auth.signup.name')} error={errors.name && t('auth.signup.nameError')}>
+          <FormField id={ids.name} label={t('auth.signup.name')} error={nameError}>
             <Input
               id={ids.name}
               dir="auto"

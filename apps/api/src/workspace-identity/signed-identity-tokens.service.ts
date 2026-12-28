@@ -10,6 +10,7 @@ import {
   MaxLength,
   validateSync,
 } from 'class-validator';
+import { CutToLength } from '../contacts/decorators/cut-to-length.decorator';
 import { WorkspaceIdentityService } from './workspace-identity.service';
 
 const MAX_TOKEN_LIFETIME_SECONDS = 60 * 60;
@@ -29,11 +30,13 @@ export class SignedIdentityClaims {
   @IsOptional()
   @IsString()
   @IsNotEmpty()
-  @MaxLength(255)
+  @CutToLength(100)
+  @MaxLength(100)
   readonly name?: string;
 
   @IsOptional()
   @IsEmail()
+  @MaxLength(254)
   readonly email?: string;
 
   @IsNumber()

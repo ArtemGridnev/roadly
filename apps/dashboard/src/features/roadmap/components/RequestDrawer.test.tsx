@@ -149,6 +149,18 @@ test('asks for a title instead of saving an empty one', async () => {
   expect(update).not.toHaveBeenCalled()
 })
 
+test('asks for a shorter title instead of saving a long one', async () => {
+  const { update, user } = setup()
+  const drawer = await openCard(user, 'SSO')
+
+  await user.clear(within(drawer).getByLabelText('Title'))
+  await user.paste('a'.repeat(201))
+  await user.click(within(drawer).getByRole('button', { name: 'Save changes' }))
+
+  expect(await within(drawer).findByText('Keep the title to 200 characters or fewer.')).toBeInTheDocument()
+  expect(update).not.toHaveBeenCalled()
+})
+
 test('keeps the edits and says so when saving fails', async () => {
   const { user } = setup({ 'PATCH /feature-requests/r1': () => ({ status: 500, body: {} }) })
   const drawer = await openCard(user, 'SSO')

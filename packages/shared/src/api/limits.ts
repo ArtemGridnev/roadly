@@ -1,0 +1,10 @@
+export const FEATURE_REQUEST_TITLE_MAX = 200;
+export const FEATURE_REQUEST_DESCRIPTION_MAX = 5000;
+export const NAME_MAX = 100;
+export const EMAIL_MAX = 254;
+export const PASSWORD_MIN = 8;
+export const PASSWORD_MAX = 128;
+export const ID_MAX = 255;
+export const SLUG_MIN = 3;
+export const SLUG_MAX = 40;
+export const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;

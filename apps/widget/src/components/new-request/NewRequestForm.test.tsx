@@ -46,6 +46,21 @@ test('flags empty fields without sending', async () => {
   expect(create).not.toHaveBeenCalled()
 })
 
+test('flags a title that is too long without sending', async () => {
+  const { create } = setup()
+  const { user, form } = await openForm()
+
+  await user.click(within(form).getByLabelText('Title'))
+  await user.paste('a'.repeat(201))
+  await user.type(within(form).getByLabelText('Description'), 'So I can share reports.')
+  await user.click(within(form).getByRole('button', { name: 'Send request' }))
+
+  expect(within(form).getByLabelText('Title')).toHaveAccessibleDescription(
+    'Keep the title to 200 characters or fewer.',
+  )
+  expect(create).not.toHaveBeenCalled()
+})
+
 test('sends the trimmed request and shows it in My requests', async () => {
   const { create } = setup()
   const { user, form } = await openForm()
@@ -69,8 +84,21 @@ test('keeps the text and says so when sending fails', async () => {
   await user.type(within(form).getByLabelText('Description'), 'So I can share reports.')
   await user.click(within(form).getByRole('button', { name: 'Send request' }))
 
-  expect(await within(form).findByRole('alert')).toHaveTextContent("Your request wasn't sent.")
+  expect(await within(form).findByRole('alert')).toHaveTextContent(
+    "Your request wasn't sent. Something went wrong on our side",
+  )
   expect(within(form).getByLabelText('Title')).toHaveValue('CSV export')
+})
+
+test('asks to wait when sending is rate limited', async () => {
+  setup({ createResponse: () => ({ status: 429 }) })
+  const { user, form } = await openForm()
+
+  await user.type(within(form).getByLabelText('Title'), 'CSV export')
+  await user.type(within(form).getByLabelText('Description'), 'So I can share reports.')
+  await user.click(within(form).getByRole('button', { name: 'Send request' }))
+
+  expect(await within(form).findByRole('alert')).toHaveTextContent('wait a minute and try again')
 })
 
 test("says requests can't be sent when the contact couldn't be identified", async () => {
