@@ -1,6 +1,6 @@
 export const FEATURE_REQUEST_TITLE_MAX = 200;
 export const FEATURE_REQUEST_DESCRIPTION_MAX = 5000;
-export const NAME_MAX = 255;
+export const NAME_MAX = 100;
 export const EMAIL_MAX = 254;
 export const PASSWORD_MIN = 8;
 export const PASSWORD_MAX = 128;
