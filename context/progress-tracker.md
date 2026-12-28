@@ -19,7 +19,7 @@ Update this file whenever the current phase, active feature, or implementation s
   - Tests: widget 2 (too-long title, 429) and the 500 test now expects the server wording; dashboard 3 (too-long request title, too-long signup password, invalid slug not sent). Each failed with its check removed.
 
 - **Input length limits (`fix/api-input-length-limits`)**:
-  - `@MaxLength` on every user-typed string in the API DTOs: feature request `title` 200 and `description` 5000 (admin and widget), names 255 (Agent, Workspace), emails 254 (Agent, login, Contact), passwords 128 (signup, login), vote `contactId` 255. DTO layer only: no column limits in the schema.
+  - `@MaxLength` on every user-typed string in the API DTOs: feature request `title` 200 and `description` 5000 (admin and widget), names 100 (Agent, Workspace), emails 254 (Agent, login, Contact), passwords 128 (signup, login), vote `contactId` 255. DTO layer only: no column limits in the schema.
   - Tests: 1 e2e (widget `POST /widget/feature-requests` rejects a 5001-character description). It failed with the limit removed.
 
 - **Migration handler (`feat/api-migrate-lambda`)**:
@@ -93,7 +93,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 - **Widget rate limits (`feat/api-widget-rate-limits`)**:
   - `WidgetThrottlerGuard` tracks by IP + resolved Workspace, and runs after the auth guard, so an invalid key gets a 401 without using up a limit. Per minute: `POST /widget/contacts` 60, `POST /widget/feature-requests` 10, each of `POST` and `DELETE` votes 60. Reads aren't limited.
-  - `CreateContactDto` caps `externalId` and `name` at 255 characters. `createContactSchema` in `packages/shared` isn't used by any app and doesn't have the caps.
+  - `CreateContactDto` caps `externalId` at 255 characters. Contact `name` is cut to 100 (`CutToLength`) in `CreateContactDto` and the signed identity claims instead of rejected, because the host sends it and the user can't fix it. `createContactSchema` in `packages/shared` isn't used by any app and has no `name` cap.
   - Counters are in memory, so limits are per API instance. Scaling out would need shared storage.
   - e2e 160/160; each new test failed before the change. Type-check and build clean, changed files pass lint.
 

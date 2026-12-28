@@ -121,6 +121,18 @@ describe('WidgetSessionController (e2e)', () => {
         .expect(400);
     });
 
+    it('cuts a contact name to 100 characters instead of rejecting it', async () => {
+      const session = await createSession(widgetKey, {
+        ...identity,
+        name: `${'x'.repeat(99)}😀😀`,
+      });
+
+      const contact = await prisma.contact.findUniqueOrThrow({
+        where: { id: session.contactId },
+      });
+      expect(contact.name).toBe(`${'x'.repeat(99)}😀`);
+    });
+
     it('rate limits per workspace after 60 requests a minute', async () => {
       for (let i = 0; i < 60; i++) {
         await createSession();
@@ -198,6 +210,14 @@ describe('WidgetSessionController (e2e)', () => {
       const contact = await findContact();
       expect(contact).toMatchObject({ name: 'Jane', email: 'jane@acme.io' });
       expect(contact.emailVerifiedAt).toEqual(expect.any(Date));
+    });
+
+    it('cuts a name claim to 100 characters instead of rejecting it', async () => {
+      await createSignedSession(
+        signIdentity({ user_id: 'ext-1', name: 'x'.repeat(101) }),
+      ).expect(201);
+
+      expect((await findContact()).name).toBe('x'.repeat(100));
     });
 
     it('keeps stored values and leaves an unsigned email unverified', async () => {
